@@ -22,8 +22,12 @@ interface ContextMenuProps {
    */
   positionToOpen?: Point;
   /**
-   * used usually when we have some components which render modals and we want that clicking during modal opening to not trigger their close
-   * and the menu close, this happening because popup detects click on modal as click on outside it and close the modals
+   * While `true`, the menu ignores all close requests. Use it when some modals are
+   * opened from the opened menu.
+   * 
+   * The `Popup`, used by menu, treats a click in those modals as an outside click, so
+   * without this flag the menu would close and unmount the modals. The caller must set
+   * it back to `false` when the modal closes.
    */
   preventMenuClose?: boolean;
   /**
@@ -69,6 +73,9 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
   shouldComponentUpdate(nextProps: ContextMenuProps, nextState: ContextMenuState) {
     return (
       nextProps.positionToOpen !== this.props.positionToOpen ||
+      nextProps.className !== this.props.className ||
+      nextProps.preRenderContent !== this.props.preRenderContent ||
+      nextProps.preventMenuClose !== this.props.preventMenuClose ||
       !_.isEqual(nextProps.actions, this.props.actions) ||
       !_.isEqual(nextProps.paramsForAction, this.props.paramsForAction) ||
       nextState.x !== this.state.x ||
