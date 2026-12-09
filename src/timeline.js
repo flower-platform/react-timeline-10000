@@ -547,7 +547,7 @@ export default class Timeline extends React.Component {
     zIndexFunction: PropTypes.func,
 
     /**
-     * If this property is provided with true, then in context menu displays the shortcut for zoom in and zoom out.
+     * If this property is provided with true, then in context menu only on gantt not on items displays the shortcut for zoom in, zoom out and zoom reset.
      *
      * @type { undefined | boolean}
      */
@@ -750,11 +750,12 @@ export default class Timeline extends React.Component {
         param.closeContextMenu();
       }
     };
-    const ZOOM_BASE_ACTION = {
-      isVisible(param) {
-        return !param || !param.selection || param.selection.length === 0;
-      }
+
+    const isZoomVisible = param => {
+      console.log(param);
+      return !param || !param.selection || param.selection.length === 0;
     };
+
     this.ZOOM_IN_ACTION = {
       label: ZOOM_IN_ACTION_LABEL,
       icon: 'zoom-in',
@@ -770,7 +771,7 @@ export default class Timeline extends React.Component {
         params.dontCloseContextMenuAfterRunAutomatically = true;
         that.startFadeOutEffect('Zoomed in');
       },
-      ...ZOOM_BASE_ACTION
+      isVisible: isZoomVisible
     };
     this.ZOOM_OUT_ACTION = {
       label: ZOOM_OUT_ACTION_LABEL,
@@ -787,7 +788,7 @@ export default class Timeline extends React.Component {
         params.dontCloseContextMenuAfterRunAutomatically = true;
         that.startFadeOutEffect('Zoomed out');
       },
-      ...ZOOM_BASE_ACTION
+      isVisible: isZoomVisible
     };
     this.ZOOM_RESET_ACTION = {
       label: ZOOM_RESET_ACTION_LABEL,
@@ -799,7 +800,7 @@ export default class Timeline extends React.Component {
         });
         that.startFadeOutEffect('Zoom reset');
       },
-      ...ZOOM_BASE_ACTION
+      isVisible: isZoomVisible
     };
   }
 
