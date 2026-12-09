@@ -1,5 +1,7 @@
 ## Unreleased
 
+* [ContextMenu: new props `className`, `preRenderContent` and `preventMenuClose`](https://github.com/flower-platform/react-timeline-10000/pull/118)
+ 
 * [Fix incorrect timebar segments](https://github.com/flower-platform/react-timeline-10000/pull/73)
 
 * [Zoom shortcuts in context menu only on gantt area, not on item context menu](https://github.com/flower-platform/react-timeline-10000/pull/115)
