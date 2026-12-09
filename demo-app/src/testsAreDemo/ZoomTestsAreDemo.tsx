@@ -3,7 +3,7 @@ import moment from "moment";
 import { rightClick } from "./testUtils";
 import { contextMenuTestIds } from "../../../src/components/ContextMenu/ContextMenu";
 import { zoomStoriesTestIds } from "../stories/zoom/Zoom.stories";
-import Timeline, { ZOOM_IN_ACTION_LABEL, ZOOM_OUT_ACTION_LABEL, ZOOM_PERCENT, ZOOM_RESET_ACTION_LABEL, timelineTestids as testids } from "../../../src/timeline";
+import Timeline, { ZOOM_IN_ACTION_LABEL, ZOOM_IN_ACTION_KEY, ZOOM_OUT_ACTION_LABEL, ZOOM_OUT_ACTION_KEY, ZOOM_PERCENT, ZOOM_RESET_ACTION_LABEL, ZOOM_RESET_ACTION_KEY, timelineTestids as testids } from "../../../src/timeline";
 import { Main } from "../stories/zoom/Zoom.stories";
 
 export class ZoomTestsAreDemo {
