@@ -1,6 +1,6 @@
 import { Only, Scenario, ScenarioOptions, render, tad } from "@famiprog-foundation/tests-are-demo";
 import { Main, testIds } from "../stories/dynamicConfiguration/DynamicConfiguration.stories";
-import { timebarTestIds } from "../../../src/components/timebar";
+import { timebarTestIds } from "@famiprog-foundation/react-gantt";
 
 /**
  * @author Daniela Buzatu
@@ -16,8 +16,8 @@ export class DynamicConfigurationTestsAreDemo {
         await tad.userEventWaitable.click(tad.screenCapturing.getByTestId(testIds.changeDisplayIntervalButton));
         
         // THEN the new interval is displayed
-        const timebarBottom = tad.screenCapturing.getByTestId(timebarTestIds.timebarInnerBottom);
-        await tad.assertWaitable.oneOf(tad.withinCapturing(timebarBottom).getByTestId(timebarTestIds.timebarItem + "_" + 0).textContent, ["01", "01:00"]);
-        await tad.assertWaitable.oneOf(tad.withinCapturing(timebarBottom).getByTestId(timebarTestIds.timebarItem + "_" + 23).textContent, ["00", "00:00"]);
+        const timebarBottom = tad.screenCapturing.getByTestId('r9k1_' + timebarTestIds.timebarInnerBottom);
+        await tad.assertWaitable.equal(tad.withinCapturing(timebarBottom).getByTestId('r9k1_' + timebarTestIds.timebarItem + "_" + 0).textContent, "1");
+        await tad.assertWaitable.equal(tad.withinCapturing(timebarBottom).getByTestId('r9k1_' + timebarTestIds.timebarItem + "_" + 29).textContent, "30");
     }
 }

@@ -13,6 +13,7 @@ export const timebarTestIds = createTestids('Timebar', {
   timebarItem: ''
 });
 const testIds = timebarTestIds;
+import {timelineTestids as testids} from '../timeline';
 
 /**
  * Timebar component - displays the current time on top of the timeline.
@@ -34,13 +35,19 @@ export default class Timebar extends React.Component {
     this.setState({topBarComponent, bottomBarComponent});
   }
 
+  setResolutionIfNeeded(resolution) {
+    if (this.state.resolution.top !== resolution.top || this.state.resolution.bottom !== resolution.bottom) {
+      this.setState({resolution});
+    }
+  }
+
   /**
    * On new props we check if a resolution is given, and if not we guess one
    * @param {Object} nextProps Props coming in
    */
   componentWillReceiveProps(nextProps) {
     if (nextProps.top_resolution && nextProps.bottom_resolution) {
-      this.setState({resolution: {top: nextProps.top_resolution, bottom: nextProps.bottom_resolution}});
+      this.setResolutionIfNeeded({top: nextProps.top_resolution, bottom: nextProps.bottom_resolution});
     } else {
       this.guessResolution(nextProps.start, nextProps.end);
     }
@@ -58,7 +65,12 @@ export default class Timebar extends React.Component {
     ) {
       const bottomBarComponent = this.getBottomBar();
       const topBarComponent = this.getTopBar();
-      this.setState({topBarComponent, bottomBarComponent});
+      if (
+        !_.isEqual(this.state.bottomBarComponent, bottomBarComponent) ||
+        !_.isEqual(this.state.topBarComponent, topBarComponent)
+      ) {
+        this.setState({topBarComponent, bottomBarComponent});
+      }
     }
   }
 
@@ -75,20 +87,19 @@ export default class Timebar extends React.Component {
     }
     const durationMilliSecs = end.diff(start);
     /// 1ms -> 1s
-    if (durationMilliSecs <= 1000) this.setState({resolution: {top: 'second', bottom: 'millisecond'}});
+    if (durationMilliSecs <= 1000) this.setResolutionIfNeeded({top: 'second', bottom: 'millisecond'});
     // 1s  -> 2m
-    else if (durationMilliSecs <= 60 * 2 * 1000) this.setState({resolution: {top: 'minute', bottom: 'second'}});
+    else if (durationMilliSecs <= 60 * 2 * 1000) this.setResolutionIfNeeded({top: 'minute', bottom: 'second'});
     // 2m -> 2h
-    else if (durationMilliSecs <= 60 * 60 * 2 * 1000) this.setState({resolution: {top: 'hour', bottom: 'minute'}});
+    else if (durationMilliSecs <= 60 * 60 * 2 * 1000) this.setResolutionIfNeeded({top: 'hour', bottom: 'minute'});
     // 2h -> 3d
-    else if (durationMilliSecs <= 24 * 60 * 60 * 3 * 1000) this.setState({resolution: {top: 'day', bottom: 'hour'}});
+    else if (durationMilliSecs <= 24 * 60 * 60 * 3 * 1000) this.setResolutionIfNeeded({top: 'day', bottom: 'hour'});
     // 1d -> 30d
-    else if (durationMilliSecs <= 30 * 24 * 60 * 60 * 1000) this.setState({resolution: {top: 'month', bottom: 'day'}});
+    else if (durationMilliSecs <= 30 * 24 * 60 * 60 * 1000) this.setResolutionIfNeeded({top: 'month', bottom: 'day'});
     //30d -> 1y
-    else if (durationMilliSecs <= 365 * 24 * 60 * 60 * 1000)
-      this.setState({resolution: {top: 'year', bottom: 'month'}});
+    else if (durationMilliSecs <= 365 * 24 * 60 * 60 * 1000) this.setResolutionIfNeeded({top: 'year', bottom: 'month'});
     // 1y ->
-    else this.setState({resolution: {top: 'year', bottom: 'year'}});
+    else this.setResolutionIfNeeded({top: 'year', bottom: 'year'});
   }
 
   /**
@@ -244,7 +255,10 @@ export default class Timebar extends React.Component {
     else if (topBarComponent.length > 0) topBarCursorKey = topBarComponent[0].key;
 
     return (
-      <div className="rct9k-timebar" style={{width: this.props.width}}>
+      <div
+        className="rct9k-timebar"
+        style={{width: this.props.width}}
+        data-testid={this.props.componentId + '_' + testids.timeBar}>
         <div className="rct9k-timebar-outer" style={{width: this.props.width - this.props.leftOffset}}>
           <div className="rct9k-timebar-inner rct9k-timebar-inner-top">
             {_.map(topBarComponent, i => {
@@ -261,7 +275,9 @@ export default class Timebar extends React.Component {
               );
             })}
           </div>
-          <div className="rct9k-timebar-inner rct9k-timebar-inner-bottom" data-testid={testIds.timebarInnerBottom}>
+          <div
+            className="rct9k-timebar-inner rct9k-timebar-inner-bottom"
+            data-testid={this.props.componentId + '_' + testIds.timebarInnerBottom}>
             {_.map(bottomBarComponent, (i, index) => {
               let className = 'rct9k-timebar-item';
               if (i.isSelected) className += ' rct9k-timebar-item-selected';
@@ -270,7 +286,7 @@ export default class Timebar extends React.Component {
                   className={className}
                   key={i.key}
                   style={{width: intToPix(i.size)}}
-                  data-testid={testIds.timebarItem + '_' + index}>
+                  data-testid={this.props.componentId + '_' + testIds.timebarItem + '_' + index}>
                   {i.label}
                 </span>
               );
