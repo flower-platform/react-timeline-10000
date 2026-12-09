@@ -1,6 +1,30 @@
 ## Unreleased
 * [Improving data-testids for actions](https://github.com/flower-platform/react-timeline-10000/pull/109)
 
+* [Prevent timeline items from rendering underneath the vertical scrollbar](https://github.com/flower-platform/react-timeline-10000/pull/117/)
+
+## v2.16.0
+
+* [Fix blank page when resizing gantt to minimum width](https://github.com/flower-platform/react-timeline-10000/pull/116)
+
+* [ContextMenu: scrollable and always visible](https://github.com/flower-platform/react-timeline-10000/pull/114/changes)
+
+## v2.15.0
+
+* [Smaller menu button when smaller timebar + new "Zoom reset" action + fix zoom out to maximum bug](https://github.com/flower-platform/react-timeline-10000/pull/113)
+
+## v2.14.0
+
+* [Add `allowSelectionRectangleFromItems` property](https://github.com/flower-platform/react-timeline-10000/pull/112)
+
+## v2.13.0
+
+* Added script to run tests in CI/CD of GitHub. And then deploy the result to GH Pages, i.e. https://flower-platform.github.io/react-timeline-10000/
+* [Small fix for selection box](https://github.com/flower-platform/react-timeline-10000/pull/84/files)
+* [Add `nowMarkerLiveUpdate` property that live updates the now marker](https://github.com/flower-platform/react-timeline-10000/pull/108)
+* [Fix scrollbars that hide content on gantt/table](https://github.com/flower-platform/react-timeline-10000/pull/103)
+* [Drag to create can start on top of an existing item](https://github.com/flower-platform/react-timeline-10000/pull/101)
+
 ## v2.12.0
 
 * [Fix exception when zooming or resizing window due to undefined grid reference](https://github.com/flower-platform/react-timeline-10000/pull/107)

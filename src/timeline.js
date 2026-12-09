@@ -1,8 +1,8 @@
 'use strict';
 
-import React, {Fragment} from 'react';
 import PropTypes from 'prop-types';
-import ReactDOM from 'react-dom';
+import React, {Fragment} from 'react';
+import ReactDOM, {createPortal} from 'react-dom';
 import Measure from 'react-measure';
 
 import interact from 'interactjs';
@@ -40,14 +40,14 @@ import {
 
 // startsWith polyfill for IE11 support
 import 'core-js/fn/string/starts-with';
-import SplitPane, {Size, SplitPaneProps} from 'react-split-pane';
 import 'fixed-data-table-2/dist/fixed-data-table.css';
-import ItemRenderer from './components/ItemRenderer';
-import {SelectionHolder} from './utils/SelectionHolder';
-import {IGanttAction} from './types';
-import {ContextMenu} from './components/ContextMenu/ContextMenu';
 import moment from 'moment';
-import {Direction, SCROLLBAR_SIZE, Scrollbar} from './components/Scrollbar';
+import SplitPane, {Size, SplitPaneProps} from 'react-split-pane';
+import {ContextMenu} from './components/ContextMenu/ContextMenu';
+import ItemRenderer from './components/ItemRenderer';
+import {SCROLLBAR_SIZE, Scrollbar} from './components/Scrollbar';
+import {IGanttAction} from './types';
+import {SelectionHolder} from './utils/SelectionHolder';
 
 const testids = createTestids('Timeline', {
   menuButton: '',
@@ -81,6 +81,7 @@ export const DEFAULT_ROW_ODD_CLASS = '';
 export const DRAG_TO_CREATE_POPUP_CLOSE_TIME = 5000;
 export const DRAG_TO_CREATE_POPUP_LABEL_2 = 'Popup will close in a few moments.';
 
+const GRID_LEFT_BORDER = 1;
 const FADE_OPACITY_OFFSET = 0.1;
 const FADE_TIMER_INTERVAR = 100;
 export const ZOOM_PERCENT = 0.2;
@@ -109,6 +110,8 @@ const TableWithStyle = ({table}) => {
 export const DRAG_TO_CREATE_ACTION_LABEL = 'Drag to create';
 export const ZOOM_IN_ACTION_LABEL = 'Zoom in';
 export const ZOOM_OUT_ACTION_LABEL = 'Zoom out';
+export const ZOOM_RESET_ACTION_LABEL = 'Zoom reset';
+const MINI_BUTTON_HEIGHT = 27;
 /**
  * Timeline class
  * @extends React.Component<Timeline.propTypes>
@@ -346,6 +349,15 @@ export default class Timeline extends React.Component {
     timelineMode: PropTypes.number,
 
     /**
+     * When true, the gesture for creating the selection / drag-to-create rectangle
+     * can start also from item segments (`.item_draggable`) not only from empty gantt area.
+     *
+     * @default true
+     * @type { boolean }
+     */
+    allowSelectionRectangleFromItems: PropTypes.bool,
+
+    /**
      * @type { object }
      */
     timebarFormat: PropTypes.object,
@@ -557,6 +569,7 @@ export default class Timeline extends React.Component {
     showCursorTime: true,
     itemRenderer: ItemRenderer,
     timelineMode: Timeline.TIMELINE_MODES.SELECT | Timeline.TIMELINE_MODES.DRAG | Timeline.TIMELINE_MODES.RESIZE,
+    allowSelectionRectangleFromItems: true,
     // in rtl9k
     // shallowUpdateCheck: false,
     shallowUpdateCheck: true,
@@ -672,7 +685,8 @@ export default class Timeline extends React.Component {
       touchPositionX: undefined,
       fadeEffectOpen: false,
       fadeEffectContent: undefined,
-      fadeEffectOpacity: 0
+      fadeEffectOpacity: 0,
+      gridVerticalScrollbarWidth: 0
     };
 
     // These functions need to be bound because they are passed as parameters.
@@ -720,6 +734,7 @@ export default class Timeline extends React.Component {
     this.getRowClassName = this.getRowClassName.bind(this);
     this.wheelHandler = this.wheelHandler.bind(this);
     this.startFadeOutEffect = this.startFadeOutEffect.bind(this);
+    this.onNowMarkerUpdate = this.onNowMarkerUpdate.bind(this);
     this.lastMouseOverItem = undefined;
     this.lastMouseOutEvent = undefined;
 
@@ -738,33 +753,44 @@ export default class Timeline extends React.Component {
     this.ZOOM_IN_ACTION = {
       label: ZOOM_IN_ACTION_LABEL,
       icon: 'zoom-in',
-      run: param => {
+      run: params => {
         let event = new MouseEvent('wheel', {
           ctrlKey: true,
-          clientX: that._gridDomNode.getBoundingClientRect().x + that._grid.props.width / 2,
+          clientX: that._gridDomNode.getBoundingClientRect().x + that.getTimelineWidth() / 2,
           bubbles: true,
           cancelable: true
         });
         event.deltaY = -1;
         that._gridDomNode.dispatchEvent(event);
-        param.closeContextMenu();
+        params.dontCloseContextMenuAfterRunAutomatically = true;
         that.startFadeOutEffect('Zoomed in');
       }
     };
     this.ZOOM_OUT_ACTION = {
       label: ZOOM_OUT_ACTION_LABEL,
       icon: 'zoom-out',
-      run: param => {
+      run: params => {
         let event = new MouseEvent('wheel', {
           ctrlKey: true,
-          clientX: that._gridDomNode.getBoundingClientRect().x + that._grid.props.width / 2,
+          clientX: that._gridDomNode.getBoundingClientRect().x + that.getTimelineWidth() / 2,
           bubbles: true,
           cancelable: true
         });
         event.deltaY = 1;
         that._gridDomNode.dispatchEvent(event);
-        param.closeContextMenu();
+        params.dontCloseContextMenuAfterRunAutomatically = true;
         that.startFadeOutEffect('Zoomed out');
+      }
+    };
+    this.ZOOM_RESET_ACTION = {
+      label: ZOOM_RESET_ACTION_LABEL,
+      icon: 'search',
+      run: params => {
+        this.setState({
+          startDate: this.props.useMoment ? moment(this.props.startDate) : this.props.startDate,
+          endDate: this.props.useMoment ? moment(this.props.endDate) : this.props.endDate
+        });
+        that.startFadeOutEffect('Zoom reset');
       }
     };
   }
@@ -836,8 +862,10 @@ export default class Timeline extends React.Component {
     const {timelineMode, selectedItems} = this.props;
     const selectionChange = !_.isEqual(prevProps.selectedItems, selectedItems);
     const timelineModeChange = !_.isEqual(prevProps.timelineMode, timelineMode);
+    const allowSelectionRectangleFromItemsChange =
+      prevProps.allowSelectionRectangleFromItems !== this.props.allowSelectionRectangleFromItems;
 
-    if (timelineModeChange || selectionChange) {
+    if (timelineModeChange || selectionChange || allowSelectionRectangleFromItemsChange) {
       const canSelect = Timeline.isBitSet(Timeline.TIMELINE_MODES.SELECT, timelineMode);
       const canDrag = Timeline.isBitSet(Timeline.TIMELINE_MODES.DRAG, timelineMode);
       const canResize = Timeline.isBitSet(Timeline.TIMELINE_MODES.RESIZE, timelineMode);
@@ -863,6 +891,7 @@ export default class Timeline extends React.Component {
       this.fillInTimelineWithEmptyRows(this.props.groups);
       this.refreshGrid();
     }
+    this.calculateGridVerticalScrollbarWidth();
   }
 
   isTouchDevice() {
@@ -887,7 +916,7 @@ export default class Timeline extends React.Component {
       e.stopPropagation();
 
       const interval = this.getEndDate().valueOf() - this.getStartDate().valueOf();
-      const delta = (e.clientX - this.getGanttLeftOffset()) / this._grid.props.width;
+      const delta = (e.clientX - this.getGanttLeftOffset()) / this.getTimelineWidth();
       let deltaInterval = interval * ZOOM_PERCENT;
       if (e.deltaY > 0) {
         deltaInterval *= -1;
@@ -1284,12 +1313,27 @@ export default class Timeline extends React.Component {
   }
 
   /**
+   * Calculates the width of the vertical scrollbar in the grid and updates the state if it has changed.
+   * This is necessary to ensure that the timeline width is calculated correctly, especially when the vertical scrollbar appears or disappears.
+   */
+  calculateGridVerticalScrollbarWidth() {
+    let vScrollbarWidth = this._gridDomNode
+      ? this._gridDomNode.offsetWidth - this._gridDomNode.clientWidth - GRID_LEFT_BORDER
+      : 0;
+    vScrollbarWidth = Math.max(0, vScrollbarWidth);
+    if (vScrollbarWidth !== this.state.gridVerticalScrollbarWidth) {
+      this.setState({gridVerticalScrollbarWidth: vScrollbarWidth});
+    }
+  }
+
+  /**
    * Get the width of the timeline NOT including the left group list
    * @param {?number} totalWidth Total timeline width. If not supplied we use the timeline ref
    * @returns {number} The width in pixels
    */
-  getTimelineWidth(totalWidth) {
-    return totalWidth !== undefined ? totalWidth : this._grid.props.width;
+  getTimelineWidth(totalWidth = undefined) {
+    const fullWidth = totalWidth !== undefined ? totalWidth : this._grid ? this._grid.props.width : 0;
+    return Math.max(0, fullWidth - (this.state.gridVerticalScrollbarWidth || 0));
   }
 
   /**
@@ -1792,7 +1836,9 @@ export default class Timeline extends React.Component {
       this._selectRectangleInteractable
         .draggable({
           enabled: true,
-          ignoreFrom: '.item_draggable, .rct9k-group, .rct9k-timebar'
+          ignoreFrom: this.props.allowSelectionRectangleFromItems
+            ? '.rct9k-group, .rct9k-timebar'
+            : '.item_draggable, .rct9k-group, .rct9k-timebar'
         })
         .styleCursor(false)
         .on('dragstart', e => {
@@ -1861,7 +1907,15 @@ export default class Timeline extends React.Component {
       let itemKey = target.getAttribute('data-item-index');
       itemKey = isNaN(Number(itemKey)) ? itemKey : Number(itemKey);
       itemCallback && itemCallback(e, itemKey);
-      if (e.type == 'mousedown' || (this.isTouchDevice() && e.type == 'tap')) {
+      // When a drag to create starts (at mousedown) above an item
+      // we want to avoid that item to be selected,
+      // so we postpone the selection till an actual click/right click happens
+      const isDragToCreate = this.getDragToCreateMode();
+      if (
+        (!isDragToCreate && e.type === 'mousedown') ||
+        (isDragToCreate && (e.type === 'click' || e.type === 'contextmenu')) ||
+        (this.isTouchDevice() && e.type === 'tap')
+      ) {
         // Calculate new selection by delegating to selection component
         this._selectionHolder.addRemoveItems([itemKey], e);
       }
@@ -2217,7 +2271,9 @@ export default class Timeline extends React.Component {
    * @param { object } verticalGridLines
    */
   setVerticalGridLines(verticalGridLines) {
-    this.setState({verticalGridLines});
+    if (!_.isEqual(this.state.verticalGridLines, verticalGridLines)) {
+      this.setState({verticalGridLines});
+    }
   }
 
   handleScrollTable = scrollPos => {
@@ -2265,7 +2321,7 @@ export default class Timeline extends React.Component {
   /**
    * @returns { JSX.Element }
    */
-  renderMenuButton() {
+  renderMenuButton(timebarHeight) {
     return (
       <Popup
         data-testid={this.props.componentId + '_' + testids.dragToCreatePopup}
@@ -2276,6 +2332,11 @@ export default class Timeline extends React.Component {
           <Button
             data-testid={this.props.componentId + '_' + testids.menuButton}
             size="mini"
+            /*
+            This `mini` button looks ok if it has smaller height than the timebar top bar.  
+            We shrink the button to a custom `micro` button when the top bar is smaller than a `mini` button (arround 27 px).
+            */
+            className={timebarHeight / 2 <= MINI_BUTTON_HEIGHT ? 'rct9k-micro-btn' : ''}
             circular
             primary
             icon="bars"
@@ -2344,6 +2405,7 @@ export default class Timeline extends React.Component {
     if (this.props.showZoomShortcuts) {
       actions.push(this.ZOOM_IN_ACTION);
       actions.push(this.ZOOM_OUT_ACTION);
+      actions.push(this.ZOOM_RESET_ACTION);
     }
     return (
       actions.length > 0 &&
@@ -2397,6 +2459,10 @@ export default class Timeline extends React.Component {
     });
   }
 
+  onNowMarkerUpdate(delta) {
+    this._scrollbar.scrollWithPxDelta(delta);
+  }
+
   renderGanttPart({bodyHeight, timebarHeight}) {
     const {
       showCursorTime,
@@ -2432,10 +2498,8 @@ export default class Timeline extends React.Component {
       });
     }
 
-    const ganttVerticalScrollbarWidth =
-      this._gridDomNode && this._gridDomNode.firstChild
-        ? this._gridDomNode.getBoundingClientRect().width - this._gridDomNode.firstChild.getBoundingClientRect().width
-        : 0;
+    const gridVerticalScrollbarWidth = this.state.gridVerticalScrollbarWidth || 0;
+    const timelineContentWidth = this.getTimelineWidth(this.state.gridWidth);
     return (
       <div style={{flex: 1, overflow: 'hidden'}}>
         <Measure
@@ -2472,21 +2536,29 @@ export default class Timeline extends React.Component {
                   onTouchStart={this.onTouchStart}
                   onTouchMove={this.onTouchMove}
                   onTouchEnd={this.onTouchEnd}>
-                  <SelectBox
-                    ref={this.select_ref_callback}
-                    className={this.getDragToCreateMode() ? 'rct9k-selector-outer-add' : ''}
-                  />
-                  <Timebar
-                    componentId={this.props.componentId}
-                    cursorTime={this.getCursor()}
-                    start={this.getStartDate()}
-                    end={this.getEndDate()}
-                    width={this.state.gridWidth}
-                    leftOffset={0}
-                    selectedRanges={this.state.selection}
-                    setVerticalGridLines={this.setVerticalGridLines}
-                    {...varTimebarProps}
-                  />
+                  {createPortal(
+                    <SelectBox
+                      ref={this.select_ref_callback}
+                      className={this.getDragToCreateMode() ? 'rct9k-selector-outer-add' : ''}
+                    />,
+                    document.body
+                  )}
+                  <div className="rct9k-timebar-row" style={{width: this.state.gridWidth}}>
+                    <Timebar
+                      componentId={this.props.componentId}
+                      cursorTime={this.getCursor()}
+                      start={this.getStartDate()}
+                      end={this.getEndDate()}
+                      width={timelineContentWidth}
+                      leftOffset={0}
+                      selectedRanges={this.state.selection}
+                      setVerticalGridLines={this.setVerticalGridLines}
+                      {...varTimebarProps}
+                    />
+                    {gridVerticalScrollbarWidth > 0 && (
+                      <div className="rct9k-timebar-scrollbar-gutter" style={{width: gridVerticalScrollbarWidth}} />
+                    )}
+                  </div>
                   {markers.map(m => (
                     <Marker
                       key={m.key}
@@ -2508,7 +2580,7 @@ export default class Timeline extends React.Component {
                     rowHeight={this.rowHeight}
                     rowCount={this.state.groups.length}
                     columnCount={1}
-                    cellRenderer={this.cellRenderer(this.getTimelineWidth(this.state.gridWidth))}
+                    cellRenderer={this.cellRenderer(timelineContentWidth)}
                     grid_ref_callback={this.grid_ref_callback}
                     shallowUpdateCheck={shallowUpdateCheck}
                     forceRedrawFunc={forceRedrawFunc}
@@ -2532,27 +2604,15 @@ export default class Timeline extends React.Component {
                   {backgroundLayer &&
                     React.cloneElement(backgroundLayer, {
                       startDateTimeline: this.getStartDate(),
-                      // Because the background layers are in front of the gantt TimelineBody
-                      // (because they need to display in front of the colored background of the rows)
-                      // they cover up the vertical scrollbar. So that's why we need to make then stop before the vertical scrollbar
-                      endDateTimeline: this.getEndDate()
-                        .clone()
-                        .add(
-                          -getDurationFromPixels(
-                            ganttVerticalScrollbarWidth,
-                            this.getStartDate(),
-                            this.getEndDate(),
-                            this.state.gridWidth
-                          ),
-                          'milliseconds'
-                        ),
-                      width: this.state.gridWidth - ganttVerticalScrollbarWidth,
+                      endDateTimeline: this.getEndDate(),
+                      width: timelineContentWidth,
                       leftOffset: 0,
                       height: bodyHeight - (this.state.hasHorizontalScrollbar ? SCROLLBAR_SIZE : 0),
                       topOffset: timebarHeight,
-                      verticalGridLines: this.state.verticalGridLines
+                      verticalGridLines: this.state.verticalGridLines,
+                      onNowMarkerUpdate: this.onNowMarkerUpdate
                     })}
-                  <div className="rct9k-menu-div">{this.renderMenuButton()}</div>
+                  <div className="rct9k-menu-div">{this.renderMenuButton(timebarHeight)}</div>
                 </div>
               </div>
             );
