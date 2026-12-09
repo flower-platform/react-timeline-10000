@@ -1,5 +1,7 @@
 ## Unreleased
 
+* [Fix incorrect timebar segments](https://github.com/flower-platform/react-timeline-10000/pull/73)
+
 * [Prevent timeline items from rendering underneath the vertical scrollbar](https://github.com/flower-platform/react-timeline-10000/pull/117/)
 
 ## v2.16.0
