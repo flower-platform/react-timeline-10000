@@ -1,5 +1,7 @@
 ## Unreleased
 
+* [ContextMenu: new props `className`, `preRenderContent` and `preventMenuClose`](https://github.com/flower-platform/react-timeline-10000/pull/118)
+* 
 * [Prevent timeline items from rendering underneath the vertical scrollbar](https://github.com/flower-platform/react-timeline-10000/pull/117/)
 
 ## v2.16.0
