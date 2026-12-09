@@ -2,6 +2,12 @@
 
 * [Improving data-testids for actions](https://github.com/flower-platform/react-timeline-10000/pull/109)
 
+* [Zoom shortcuts in context menu only on gantt area, not on item context menu](https://github.com/flower-platform/react-timeline-10000/pull/115)
+  
+* [Keep the timebar and the timeline body the same width whether the vertical scrollbar is visible or not](https://github.com/flower-platform/react-timeline-10000/pull/119)
+
+## v2.17.0
+
 * [Prevent timeline items from rendering underneath the vertical scrollbar](https://github.com/flower-platform/react-timeline-10000/pull/117/)
 
 ## v2.16.0
