@@ -59,9 +59,9 @@ export class ZoomTestsAreDemo {
         tad.ref("THEN");
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
         await tad.assertWaitable.exists(popup);
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0").textContent, ZOOM_IN_ACTION_LABEL);
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1").textContent, ZOOM_OUT_ACTION_LABEL);
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_2").textContent, ZOOM_RESET_ACTION_LABEL);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_IN_ACTION_KEY).textContent, ZOOM_IN_ACTION_LABEL);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_OUT_ACTION_KEY).textContent, ZOOM_OUT_ACTION_LABEL);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_RESET_ACTION_KEY).textContent, ZOOM_RESET_ACTION_LABEL);
     }
 
     /**
