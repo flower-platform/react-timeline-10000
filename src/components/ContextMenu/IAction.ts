@@ -49,6 +49,12 @@ export interface IAction {
     isDisabled?: (param: IActionParam) => boolean,
     icon?: SemanticShorthandItem<IconProps>,
     label?: string | ((param: IActionParam) => string),
+    /**
+     * Identifies the menu entry. Used as React `key` and as suffix of the `data-testid` (i.e. `ContextMenu_menuItem_<key>`).
+     * Should be unique among the actions of a menu, and should not depend on the language (so not the label).
+     * If missing, the index of the action in the visible actions is used.
+     * If a function, it receives the same param as `isVisible` / `label`.
+     */
     key?: string | ((param: IActionParam) => string),
     /**
      * Function that will be called when user will click this menu entry. Will receives as parameter the current selected items

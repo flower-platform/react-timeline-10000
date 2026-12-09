@@ -1,6 +1,6 @@
 import { Only, render, Scenario, tad } from "@famiprog-foundation/tests-are-demo";
 import { Main } from "../stories/dragToCreate/DragToCreate.stories";
-import {Timeline, DRAG_TO_CREATE_ACTION_LABEL, DRAG_TO_CREATE_POPUP_CLOSE_TIME, DRAG_TO_CREATE_POPUP_LABEL_2,timelineTestids, contextMenuTestIds } from "@famiprog-foundation/react-gantt";
+import {Timeline, DRAG_TO_CREATE_ACTION_KEY, DRAG_TO_CREATE_ACTION_LABEL, DRAG_TO_CREATE_POPUP_CLOSE_TIME, DRAG_TO_CREATE_POPUP_LABEL_2,timelineTestids, contextMenuTestIds } from "@famiprog-foundation/react-gantt";
 import { dragToCreateStoriesTestIds as testIds } from "../stories/dragToCreate/DragToCreate.stories";
 import { someTasks } from "../stories/sampleData";
 
@@ -18,7 +18,7 @@ export class DragToCreateTestsAreDemo {
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId(contextMenuTestIds.popup));
 
         tad.cc("Check if exist the 'Drag To Create' action");
-        await tad.assertWaitable.equal(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_0").textContent, DRAG_TO_CREATE_ACTION_LABEL);
+        await tad.assertWaitable.equal(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_" + DRAG_TO_CREATE_ACTION_KEY).textContent, DRAG_TO_CREATE_ACTION_LABEL);
         tad.getObjectViaCheat(Timeline, 'r9k1').setState({ openedContextMenuCoordinates: undefined });
     }
 
@@ -29,7 +29,7 @@ export class DragToCreateTestsAreDemo {
         
         // WHEN
         tad.cc("Click 'Drag To Create' menu entry");
-        await tad.userEventWaitable.click(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_" + DRAG_TO_CREATE_ACTION_KEY));
 
 	    // THEN
         await tad.assertWaitable.isTrue(tad.getObjectViaCheat(Timeline, 'r9k1').state.dragToCreateMode, "Drag to create mode should be active");
@@ -71,7 +71,7 @@ export class DragToCreateTestsAreDemo {
         // GIVEN context menu was opened and 'Drag To Create' was pressed
         await tad.userEventWaitable.click(tad.screenCapturing.getByTestId('r9k1_' + timelineTestids.menuButton));
         tad.cc("Click 'Drag To Create' menu entry");
-        await tad.userEventWaitable.click(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.screenCapturing.getByTestId(contextMenuTestIds.menuItem + "_" + DRAG_TO_CREATE_ACTION_KEY));
 
 	    // WHEN
         tad.cc("Click on `Cancel 'drag to create' mode` button from the drag to create popup");

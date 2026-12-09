@@ -3,7 +3,7 @@ import moment from "moment";
 import { rightClick } from "./testUtils";
 import { contextMenuTestIds } from "../../../src/components/ContextMenu/ContextMenu";
 import { zoomStoriesTestIds } from "../stories/zoom/Zoom.stories";
-import Timeline, { ZOOM_PERCENT, timelineTestids as testids } from "../../../src/timeline";
+import Timeline, { ZOOM_IN_ACTION_KEY, ZOOM_OUT_ACTION_KEY, ZOOM_PERCENT, ZOOM_RESET_ACTION_KEY, timelineTestids as testids } from "../../../src/timeline";
 import { Main } from "../stories/zoom/Zoom.stories";
 
 export class ZoomTestsAreDemo {
@@ -50,7 +50,7 @@ export class ZoomTestsAreDemo {
         
         this.openContextMenu();
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_OUT_ACTION_KEY));
         
         // Here the gantt is maximum zoomed out
         await tad.assertWaitable.equal(moment(initialStartDate).valueOf(), moment(this.timeline.state.startDate).valueOf());
@@ -62,7 +62,7 @@ export class ZoomTestsAreDemo {
         this.openContextMenu();
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
         const { expetedStartDate, expetedEndDate } = this.calculateExpetedStartEndDate(this.timeline.state.startDate, this.timeline.state.endDate, false);
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_IN_ACTION_KEY));
         // need to extract the startDate, endDate after zoom, because the scroll update this values
         const { startDate, endDate } = this.timeline.state;
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId("2_" + testids.fadeEffect));
@@ -76,7 +76,7 @@ export class ZoomTestsAreDemo {
         this.openContextMenu();
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
         const { expetedStartDate, expetedEndDate } = this.calculateExpetedStartEndDate(this.timeline.state.startDate, this.timeline.state.endDate, true);
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_OUT_ACTION_KEY));
         // need to extract the startDate, endDate after zoom, because the scroll update this values
         const { startDate, endDate } = this.timeline.state;
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId("2_" + testids.fadeEffect));
@@ -90,10 +90,10 @@ export class ZoomTestsAreDemo {
         this.openContextMenu();
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
         // First zoom in
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_IN_ACTION_KEY));
         
         // Then zoom reset
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_2"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_RESET_ACTION_KEY));
         // need to extract the startDate, endDate after zoom, because the scroll update this values
         const { startDate, endDate } = this.timeline.state;
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId("2_" + testids.fadeEffect));
@@ -111,7 +111,7 @@ export class ZoomTestsAreDemo {
         let expetedEndDate = this.timeline.state.endDate;
         
         // Zoom in
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_IN_ACTION_KEY));
         
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId("2_" + testids.fadeEffect));
         this.focusOnTimebar();
@@ -125,7 +125,7 @@ export class ZoomTestsAreDemo {
         ({ expetedStartDate, expetedEndDate } = this.calculateExpetedStartEndDate(this.timeline.state.startDate, this.timeline.state.endDate, false));
         
         // Zoom in
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + ZOOM_IN_ACTION_KEY));
         
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId("2_" + testids.fadeEffect));
         this.focusOnTimebar();
