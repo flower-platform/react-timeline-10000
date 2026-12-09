@@ -22,9 +22,26 @@ interface ContextMenuProps {
    */
   positionToOpen?: Point;
   /**
+   * While `true`, the menu ignores all close requests. Use it when some modals are
+   * opened from the opened menu.
+   * 
+   * The `Popup`, used by menu, treats a click in those modals as an outside click, so
+   * without this flag the menu would close and unmount the modals. The caller must set
+   * it back to `false` when the modal closes.
+   */
+  preventMenuClose?: boolean;
+  /**
+   * it is given to the Popup in order to have possibility to customize its style
+   */
+  className?: string;
+  /**
    * Callback for extra actions when the menu is closed
    */
   onClose?: () => void;
+  /**
+   * Callback to render some content in the popup before the menu with effective actions
+   */
+  preRenderContent?: () => React.ReactElement
 }
 
 const testids = createTestids('ContextMenu', {
@@ -56,6 +73,9 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
   shouldComponentUpdate(nextProps: ContextMenuProps, nextState: ContextMenuState) {
     return (
       nextProps.positionToOpen !== this.props.positionToOpen ||
+      nextProps.className !== this.props.className ||
+      nextProps.preRenderContent !== this.props.preRenderContent ||
+      nextProps.preventMenuClose !== this.props.preventMenuClose ||
       !_.isEqual(nextProps.actions, this.props.actions) ||
       !_.isEqual(nextProps.paramsForAction, this.props.paramsForAction) ||
       nextState.x !== this.state.x ||
@@ -80,8 +100,10 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
   }
 
   close() {
-    this.setState({ isOpened: false });
-    this.props.onClose && this.props.onClose();
+    if (!this.props.preventMenuClose) {
+      this.setState({ isOpened: false });
+      this.props.onClose && this.props.onClose();
+    }
   }
 
   /**
@@ -134,13 +156,14 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
     const visibleActions = this.getVisisbleActions(this.props.actions);
     return <>
       <TestsAreDemoCheat objectToPublish={this} />
-      <Popup id={this.id} basic wide='very' data-testid={testids.popup} context={this.getPopupContext()}
+      <Popup id={this.id} className={this.props.className} basic wide='very' data-testid={testids.popup} context={this.getPopupContext()}
         style={{ maxHeight: '80vh', maxWidth: '80vw', overflow: 'auto', visibility: this.state.isAdjusted ? 'visible' : 'hidden' }}
         positionFixed
         position='bottom left'
         onClose={() => {
           this.close();
         }} open={(this.state.isOpened && visibleActions.length > 0)}>
+        {this.props.preRenderContent?.()}
         <Menu className="rct9k-context-menu" secondary vertical >
           {visibleActions.map((action: IAction) => {
             const key = (action.key instanceof Function ? action.key(this.props.paramsForAction) : action.key) || visibleActions.indexOf(action);
