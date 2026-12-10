@@ -1,5 +1,7 @@
 ## Unreleased
 
+* [ContextMenu: new `IAction.key`, used in the `data-testid` of the menu entry instead of its index](https://github.com/flower-platform/react-timeline-10000/pull/109)
+
 * [ContextMenu: new props `className`, `preRenderContent` and `preventMenuClose`](https://github.com/flower-platform/react-timeline-10000/pull/118)
  
 * [Fix incorrect timebar segments](https://github.com/flower-platform/react-timeline-10000/pull/73)

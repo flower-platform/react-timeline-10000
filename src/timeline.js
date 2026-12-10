@@ -111,6 +111,14 @@ export const DRAG_TO_CREATE_ACTION_LABEL = 'Drag to create';
 export const ZOOM_IN_ACTION_LABEL = 'Zoom in';
 export const ZOOM_OUT_ACTION_LABEL = 'Zoom out';
 export const ZOOM_RESET_ACTION_LABEL = 'Zoom reset';
+/**
+ * Keys of the built-in actions (see `IAction.key`). Used as suffix of the `data-testid` of the context menu entries,
+ * i.e. `contextMenuTestIds.menuItem + '_' + ZOOM_IN_ACTION_KEY`.
+ */
+export const DRAG_TO_CREATE_ACTION_KEY = 'dragToCreate';
+export const ZOOM_IN_ACTION_KEY = 'zoomIn';
+export const ZOOM_OUT_ACTION_KEY = 'zoomOut';
+export const ZOOM_RESET_ACTION_KEY = 'zoomReset';
 const MINI_BUTTON_HEIGHT = 27;
 /**
  * Timeline class
@@ -743,6 +751,7 @@ export default class Timeline extends React.Component {
     this.setUpDragging(canSelect, canDrag, canResize);
     const that = this;
     this.DRAG_TO_CREATE_ACTION = {
+      key: DRAG_TO_CREATE_ACTION_KEY,
       label: DRAG_TO_CREATE_ACTION_LABEL,
       run: param => {
         that.setDragToCreateMode(true);
@@ -756,6 +765,7 @@ export default class Timeline extends React.Component {
     };
 
     this.ZOOM_IN_ACTION = {
+      key: ZOOM_IN_ACTION_KEY,
       label: ZOOM_IN_ACTION_LABEL,
       icon: 'zoom-in',
       run: params => {
@@ -773,6 +783,7 @@ export default class Timeline extends React.Component {
       isVisible: isZoomVisible
     };
     this.ZOOM_OUT_ACTION = {
+      key: ZOOM_OUT_ACTION_KEY,
       label: ZOOM_OUT_ACTION_LABEL,
       icon: 'zoom-out',
       run: params => {
@@ -790,6 +801,7 @@ export default class Timeline extends React.Component {
       isVisible: isZoomVisible
     };
     this.ZOOM_RESET_ACTION = {
+      key: ZOOM_RESET_ACTION_KEY,
       label: ZOOM_RESET_ACTION_LABEL,
       icon: 'search',
       run: params => {
