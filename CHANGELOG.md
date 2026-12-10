@@ -1,6 +1,6 @@
 ## Unreleased
 
-[TimeBar with intermediate steps for intervals](https://github.com/flower-platform/react-timeline-10000/pull/85)
+* [TimeBar with intermediate steps for intervals: new prop `timeBarProps` (`TimeUnit` classes, e.g. `HourTimeUnit`, `ALL_TIME_UNITS`)](https://github.com/flower-platform/react-timeline-10000/pull/85)
 
 * [ContextMenu: new `IAction.key`, used in the `data-testid` of the menu entry instead of its index](https://github.com/flower-platform/react-timeline-10000/pull/109)
 
