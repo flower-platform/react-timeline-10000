@@ -377,7 +377,6 @@
 
 .rct9k-timebar-outer,
 .rct9k-timebar-group-title {
-  height: 60px;
   background-color: white;
   border: 1px solid #ccc;
   box-sizing: border-box;
@@ -391,7 +390,6 @@
 }
 
 .rct9k-timebar-inner {
-  height: 30px;
   white-space: nowrap;
   overflow: hidden;
 }
@@ -420,7 +418,6 @@
 }
 
 .rct9k-timebar-scrollbar-gutter {
-  height: 60px;
   box-sizing: border-box;
   border: 1px solid #ccc;
   border-left: 0;
