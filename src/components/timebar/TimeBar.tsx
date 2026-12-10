@@ -266,6 +266,7 @@ type Interval = {
     width: number,
 }
 
+// #region AvailableTimeUnits
 export const ALL_TIME_UNITS = [
     new SecondTimeUnit(),
     new FiveSecondTimeUnit(),
@@ -296,6 +297,7 @@ export const ALL_TIME_UNITS = [
     new FiveYearTimeUnit(),
     new TenYearTimeUnit(),
 ];
+// #endregion
 
 export class TimeBar extends React.Component<TimeBarProps, { topIntervals: Interval[], bottomIntervals: Interval[] }> {
 

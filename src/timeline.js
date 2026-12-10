@@ -2573,7 +2573,7 @@ export default class Timeline extends React.Component {
                         unsupportedSizeMessage={this.getCursor()}
                         start={this.getStartDate()}
                         end={this.getEndDate()}
-                        width={this.state.gridWidth}
+                        width={timelineContentWidth}
                         {...this.props.timeBarProps}
                       />
                     ) : (
@@ -2582,7 +2582,7 @@ export default class Timeline extends React.Component {
                         cursorTime={this.getCursor()}
                         start={this.getStartDate()}
                         end={this.getEndDate()}
-                        width={this.state.gridWidth}
+                        width={timelineContentWidth}
                         leftOffset={0}
                         selectedRanges={this.state.selection}
                         setVerticalGridLines={this.setVerticalGridLines}

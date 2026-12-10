@@ -4,7 +4,9 @@ import { Main } from "../stories/basic/Basic.stories";
 export class TimeBarTad {
 
     async before() {
-        render(<Main timeBarProps={{}} />)
+        // #region Activation
+        render(<Main /*Timeline */ timeBarProps={{}} />);
+        // #endregion
     }
 
     /**
@@ -15,13 +17,12 @@ export class TimeBarTad {
      * @img timebar.png
      * 
      * ## Available Time Units:
-     * 
-     * @img default.png
+     * <IncludeSnippetJava src="../../../src/components/timebar/TimeBar.tsx" region="AvailableTimeUnits" />
      * 
      * ## Default Activation:
      * By default, both rows automatically calculate and select the optimal time unit based on the current view zoom level.
      *
-     * @img activate.png
+     * <IncludeSnippetJava src="TimeBarTad.tsx" region="Activation" />
      * 
      * ## Customization:
      * Can explicitly configure the time units, formatting, and multipliers for both the top and bottom rows using `timeBarProps`.
