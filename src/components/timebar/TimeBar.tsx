@@ -2,6 +2,15 @@ import _ from "lodash";
 import moment from "moment";
 import React from "react";
 import { intToPix } from "../../utils/commonUtils";
+import { createTestids } from "@famiprog-foundation/tests-are-demo";
+
+export const timeBarTestIds = createTestids("TimeBar", {
+    timeBar: "",
+    timeBarInnerTop: "",
+    timeBarInnerBottom: "",
+    timeBarItem: "",
+    unsupportedSizeMessage: ""
+});
 
 const SECOND_IN_MILLISECONDS: number = 1000;
 const MINUTE_IN_MILLISECONDS: number = 60 * SECOND_IN_MILLISECONDS;
@@ -251,6 +260,7 @@ export class TenYearTimeUnit extends YearTimeUnit {
 }
 
 export type TimeBarProps = {
+    componentId?: string;
     start: moment.Moment;
     end: moment.Moment;
     width: number;
@@ -377,28 +387,32 @@ export class TimeBar extends React.Component<TimeBarProps, { topIntervals: Inter
 
     render() {
         const { topIntervals, bottomIntervals } = this.state;
+        const prefix = this.props.componentId + "_";
         return <div className="rct9k-timebar"
-            style={{ width: this.props.width }}>
+            style={{ width: this.props.width }}
+            data-testid={prefix + timeBarTestIds.timeBar}>
             <div className="rct9k-timebar-outer" style={{ width: this.props.width }}>
                 {topIntervals.length === 0 && bottomIntervals.length === 0 && this.props.unsupportedSizeMessage ?
-                    <div style={{ textAlign: 'center' }}>
+                    <div style={{ textAlign: 'center' }} data-testid={prefix + timeBarTestIds.unsupportedSizeMessage}>
                         {this.props.unsupportedSizeMessage}
                     </div>
                     : null}
-                {topIntervals.length ? <div className="rct9k-timebar-inner rct9k-timebar-inner-top">
-                    {topIntervals.map(interval => {
+                {topIntervals.length ? <div className="rct9k-timebar-inner rct9k-timebar-inner-top" data-testid={prefix + timeBarTestIds.timeBarInnerTop}>
+                    {topIntervals.map((interval, index) => {
                         return (
-                            <span className='rct9k-timebar-item' style={{ width: intToPix(interval.width) }}>
+                            <span key={index} className='rct9k-timebar-item' style={{ width: intToPix(interval.width) }}
+                                data-testid={prefix + timeBarTestIds.timeBarItem + "_" + index}>
                                 {interval.label}
                             </span>
                         );
                     })}
                 </div> : null
                 }
-                {bottomIntervals.length ? <div className="rct9k-timebar-inner rct9k-timebar-inner-bottom">
-                    {bottomIntervals.map(interval => {
+                {bottomIntervals.length ? <div className="rct9k-timebar-inner rct9k-timebar-inner-bottom" data-testid={prefix + timeBarTestIds.timeBarInnerBottom}>
+                    {bottomIntervals.map((interval, index) => {
                         return (
-                            <span className='rct9k-timebar-item' style={{ width: intToPix(interval.width) }}>
+                            <span key={index} className='rct9k-timebar-item' style={{ width: intToPix(interval.width) }}
+                                data-testid={prefix + timeBarTestIds.timeBarItem + "_" + index}>
                                 {interval.label}
                             </span>
                         );

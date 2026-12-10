@@ -572,9 +572,9 @@ export default class Timeline extends React.Component {
      * @type { TimeBarProps }
      */
     timeBarProps: PropTypes.shape({
-      topTimeUnits: [PropTypes.object],
+      topTimeUnits: PropTypes.arrayOf(PropTypes.object),
       topMinLabelSizeInPixels: PropTypes.number,
-      bottomTimeUnits: [PropTypes.object],
+      bottomTimeUnits: PropTypes.arrayOf(PropTypes.object),
       bottomMinLabelSizeInPixels: PropTypes.number,
       unsupportedSizeMessage: PropTypes.string
     })
@@ -2570,6 +2570,7 @@ export default class Timeline extends React.Component {
                   <div className="rct9k-timebar-row" style={{width: this.state.gridWidth}}>
                     {this.props.timeBarProps ? (
                       <TimeBar
+                        componentId={this.props.componentId}
                         unsupportedSizeMessage={this.getCursor()}
                         start={this.getStartDate()}
                         end={this.getEndDate()}
