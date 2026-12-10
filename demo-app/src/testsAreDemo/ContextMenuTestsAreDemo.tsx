@@ -1,6 +1,6 @@
 import { Only, Scenario, ScenarioOptions, render, tad } from "@famiprog-foundation/tests-are-demo";
 import { contextMenuTestIds, DEFAULT_ROW_TOP_BOTTOM_PADDING } from "@famiprog-foundation/react-gantt";
-import { ContextMenu, addTaskActionIcon, addTaskActionLabel, addTaskNotPossibleAction, deleteActionIcon, deleteActionIconColor, deleteActionLabel, editActionLabel } from "../stories/contextMenuAndSelection/ContextMenuAndSelection.stories";
+import { ContextMenu, addTaskActionIcon, addTaskActionKey, addTaskActionLabel, addTaskNotPossibleAction, deleteActionIcon, deleteActionIconColor, deleteActionKey, deleteActionLabel, editActionKey, editActionLabel } from "../stories/contextMenuAndSelection/ContextMenuAndSelection.stories";
 import { someHumanResources, someTasks } from "../stories/sampleData";
 import { Timeline, timelineTestids as testids } from "@famiprog-foundation/react-gantt";
 import { getPixelAtTime, getTimeAtPixel } from "@famiprog-foundation/react-gantt";
@@ -30,7 +30,7 @@ export class ContextMenuTestsAreDemo {
         tad.demoForEndUserShow();
 
         // AND it has an 'Add task' actions
-        let menuEntry = tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0");
+        let menuEntry = tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + addTaskActionKey);
         tad.cc("The context menu contains an 'Add' action");
         await tad.assertWaitable.equal(menuEntry.textContent, addTaskActionLabel + someHumanResources[0].title);
         tad.demoForEndUserHideNext();
@@ -42,7 +42,7 @@ export class ContextMenuTestsAreDemo {
     async whenClickAnAction() {
         // WHEN I click on "Add"
         const popup = tad.screenCapturing.getByTestId(contextMenuTestIds.popup);
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + addTaskActionKey));
 
         // THEN a new task is added
         let newSegment = tad.screenCapturing.getByTestId('r9k1_' + testids.item + "_" + someTasks.length);
@@ -88,13 +88,13 @@ export class ContextMenuTestsAreDemo {
 
         // AND it has: 'Add', 'Edit' and 'Delete' actions
         tad.cc("The context menu contains an 'Add' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0").textContent, addTaskActionLabel + someHumanResources[0].title);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + addTaskActionKey).textContent, addTaskActionLabel + someHumanResources[0].title);
         
         tad.cc("And an 'Edit' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1").textContent, editActionLabel);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + editActionKey).textContent, editActionLabel);
         
         tad.cc("And a 'Delete' action");
-        let menuEntry = tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_2");
+        let menuEntry = tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + deleteActionKey);
         await tad.assertWaitable.equal(menuEntry.textContent, deleteActionLabel);
         tad.cc("With a custom red renderer");
         tad.demoForEndUserHideNext();
@@ -117,10 +117,11 @@ export class ContextMenuTestsAreDemo {
 
         // AND it has: 'Add' and 'Delete' actions
         tad.cc("The context menu contains an 'Add' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0").textContent, addTaskActionLabel + someHumanResources[1].title);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + addTaskActionKey).textContent, addTaskActionLabel + someHumanResources[1].title);
         
         tad.cc("And a 'Delete' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1").textContent, deleteActionLabel);
+        // 'Edit' is not visible here. W/ indexes, 'Delete' would be "_1" here (but "_2" in the previous scenario); w/ key it's always the same testid
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + deleteActionKey).textContent, deleteActionLabel);
     }
 
     @Scenario("WHEN I click the hamburger button, THEN the context menu is shown besides that button")
@@ -143,16 +144,17 @@ export class ContextMenuTestsAreDemo {
 
         // AND it has: 'Add task: not possible', 'Edit' adn 'Delete' actions
         tad.cc("The context menu contains an 'Add task not possible' action");
+        // This action has no `key`, so its index (among the visible actions) is used in the testid
         await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_0").textContent, addTaskNotPossibleAction);
         tad.cc("And an 'Edit' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1").textContent, editActionLabel);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + editActionKey).textContent, editActionLabel);
         tad.cc("And a 'Delete' action");
-        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_2").textContent, deleteActionLabel);
+        await tad.assertWaitable.equal(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + deleteActionKey).textContent, deleteActionLabel);
 
         // WHEN click 'Edit' (dontCloseContextMenuAfterRunAutomatically = true) THEN the CM doesn't close 
         // We putted this verification at the end of the tests, because else we needed to close the prompt for the next scenarios, and this was not trivial 
         tad.demoForEndUserHide();
-        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_1"));
+        await tad.userEventWaitable.click(tad.withinCapturing(popup).getByTestId(contextMenuTestIds.menuItem + "_" + editActionKey));
         await tad.assertWaitable.exists(tad.screenCapturing.getByTestId(contextMenuTestIds.popup));
         tad.demoForEndUserShow();
     }

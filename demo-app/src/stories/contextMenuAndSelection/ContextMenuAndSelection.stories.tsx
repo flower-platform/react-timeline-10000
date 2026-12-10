@@ -20,6 +20,10 @@ export const editActionLabel = "Edit";
 export const deleteActionLabel = "Delete";
 export const deleteActionIcon = "trash";
 export const deleteActionIconColor = "red";
+// Keys used in the `data-testid` of the menu entries.
+export const addTaskActionKey = "addTask";
+export const editActionKey = "edit";
+export const deleteActionKey = "delete";
 
 export const ContextMenu = () => {
         const [tasks, setTasks] = useState<Item[]>([...someTasks]);
@@ -32,6 +36,7 @@ export const ContextMenu = () => {
                         onContextMenuShow={(contextMenuShowParam: IGanttOnContextMenuShowParam) => {
                             const actions: IGanttAction[] = [
                                 {
+                                    key: editActionKey,
                                     icon: "edit",
                                     label: editActionLabel,
                                     isVisible: param => param.selection.length == 1,
@@ -53,6 +58,7 @@ export const ContextMenu = () => {
                                     }
                                 },
                                 {
+                                    key: deleteActionKey,
                                     isVisible: param => param.selection.length > 0 ,
                                     /** This is a trivial example for customizing the content of an action renderer 
                                      * but this content can be replaced according to application needs with a more complex one: 
@@ -71,6 +77,7 @@ export const ContextMenu = () => {
                             // We can filter the actions that will be displayed directly here in the actions provider    
                             if (contextMenuShowParam.actionParam.row < someHumanResources.length) {
                                 actions.splice(0, 0, {
+                                    key: addTaskActionKey,
                                     icon: <Icon name={addTaskActionIcon} />,
                                     label: param => addTaskActionLabel + someHumanResources[param.row].title,
                                     run: param => { 
