@@ -1,22 +1,24 @@
 'use strict';
 
+import React from 'react';
 import ReactDOM from 'react-dom';
 
-import '@famiprog-foundation/react-gantt/style.css';
 import './stories/storybook.css';
+import '@famiprog-foundation/react-gantt/style.css';
 
-import { tad, TestsAreDemoAppWrapper } from '@famiprog-foundation/tests-are-demo';
 import DemoTimeline from './demo';
-import { BackgroundLayersTestsAreDemo } from './testsAreDemo/BackgroundLayersTestsAreDemo';
-import { ContextMenuTestsAreDemo } from './testsAreDemo/ContextMenuTestsAreDemo';
-import { DisplayItemOnSeparateRowIfOverlapTestsAreDemo } from './testsAreDemo/DisplayItemOnSeparateRowIfOverlapTestsAreDemo';
+import { TestsAreDemoAppWrapper } from '@famiprog-foundation/tests-are-demo';
+import { tad } from '@famiprog-foundation/tests-are-demo';
 import { DragToCreateTestsAreDemo } from './testsAreDemo/DragToCreateTestsAreDemo';
-import { DynamicConfigurationTestsAreDemo } from './testsAreDemo/DynamicConfigurationTestsAreDemo';
-import { NowMarkerTestsAreDemo } from './testsAreDemo/NowMarkerTestsAreDemo';
-import { SelectedItemsTestsAreDemo } from './testsAreDemo/SelectedItemsTestsAreDemo';
 import { TableTestsAreDemo } from './testsAreDemo/TableTestsAreDemo';
-import { TimeBarTad } from './testsAreDemo/TimeBarTad';
+import { SelectedItemsTestsAreDemo } from './testsAreDemo/SelectedItemsTestsAreDemo';
+import { ContextMenuTestsAreDemo } from './testsAreDemo/ContextMenuTestsAreDemo';
+import { DynamicConfigurationTestsAreDemo } from './testsAreDemo/DynamicConfigurationTestsAreDemo';
+import { BackgroundLayersTestsAreDemo } from './testsAreDemo/BackgroundLayersTestsAreDemo';
+import { DisplayItemOnSeparateRowIfOverlapTestsAreDemo } from './testsAreDemo/DisplayItemOnSeparateRowIfOverlapTestsAreDemo';
 import { ZoomTestsAreDemo } from './testsAreDemo/ZoomTestsAreDemo';
+import { NowMarkerTestsAreDemo } from './testsAreDemo/NowMarkerTestsAreDemo';
+import { TimeBarTad } from './testsAreDemo/TimeBarTad';
 
 ReactDOM.render(
   <TestsAreDemoAppWrapper
@@ -24,16 +26,16 @@ ReactDOM.render(
     app={<DemoTimeline />}
     importTestsCallback={() => {
       tad.addTests(
-        BackgroundLayersTestsAreDemo,
-        ContextMenuTestsAreDemo,
-        DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
         DragToCreateTestsAreDemo,
-        DynamicConfigurationTestsAreDemo,
-        NowMarkerTestsAreDemo,
         SelectedItemsTestsAreDemo,
+        ContextMenuTestsAreDemo,
         TableTestsAreDemo,
-        TimeBarTad,
-        ZoomTestsAreDemo
+        DynamicConfigurationTestsAreDemo,
+        BackgroundLayersTestsAreDemo,
+        NowMarkerTestsAreDemo,
+        DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
+        ZoomTestsAreDemo,
+        TimeBarTad
       );
     }}
   />,

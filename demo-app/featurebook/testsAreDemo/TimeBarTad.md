@@ -5,9 +5,11 @@ Go to [Featurebook > Index](../FEATUREBOOK.md)
 
 * [`@Scenario` `_quickInstructions()` `📝 has code snippet`](#_quickInstructions)
 * [`@Scenario` `whenDefaultTimeBarProps()`](#whenDefaultTimeBarProps)
+* [`@Scenario` `whenZoomingThenIntermediateStepOf30Minutes()`](#whenZoomingThenIntermediateStepOf30Minutes)
 * [`@Scenario` `whenCustomTimeUnitsAndFormat()`](#whenCustomTimeUnitsAndFormat)
 * [`@Scenario` `whenBottomTimeUnitIsNotSmallerThanTopTimeUnit()`](#whenBottomTimeUnitIsNotSmallerThanTopTimeUnit)
 * [`@Scenario` `whenNoTimeUnitFits()`](#whenNoTimeUnitFits)
+* [`@Scenario` `whenVerticalGrid()`](#whenVerticalGrid)
 
 ## Scenarios
 
@@ -20,25 +22,23 @@ Go to [Featurebook > Index](../FEATUREBOOK.md)
 <tr><td>
 
 The `TimeBar` component displays time intervals across two distinct header rows (top and bottom).
+The top row gives the context (e.g. the day), and the bottom row the detail (e.g. the hours).
 
 **Note**: The bottom row **always** has a smaller time unit (interval) than the top row.
 
 ![timebar.png](../../featurebook-img/testsAreDemo/TimeBarTad/_quickInstructions/timebar.png)
 
 ## Activation:
-Pass `timeBarProps` to the `Timeline`. W/ an empty object, both rows use the default time units (i.e. all available ones).
+Pass `timeBarProps` to the `Timeline`. W/ an empty object, the default time units are used.
+If `timeBarProps` is `undefined`, the old `Timebar` is used.
 
----
-Snippet extracted from 📝<a href="../../src/testsAreDemo/TimeBarTad.tsx#L16-L16">TimeBarTad.tsx <small><i>(region Activation, between lines [16, 16])</i></small></a>
-```java
-render(<Main /*Timeline */ timeBarProps={{}} />);
+```tsx
+<Timeline startDate={...} endDate={...} groups={...} items={...} timeBarProps={{}} />
 ```
----
 
 ## How the time unit of a row is chosen:
 Each row has its own list of time units. Each time the displayed interval or the width changes, the **first** time unit from the list that:
-- is not longer than the displayed interval,
-- AND has a label at least `topMinLabelSizeInPixels` / `bottomMinLabelSizeInPixels` wide,
+- has a segment at least `topMinLabelSizeInPixels` / `bottomMinLabelSizeInPixels` wide,
 - AND (bottom row only) is strictly shorter than the time unit chosen for the top row
 
 is used. So the list should be ordered from the shortest to the longest time unit.
@@ -46,37 +46,37 @@ If no time unit fits for either row, `unsupportedSizeMessage` is displayed inste
 
 ## Available Time Units:
 ---
-Snippet extracted from 📝<a href="../../../src/components/timebar/TimeBar.tsx#L280-L309">TimeBar.tsx <small><i>(region AvailableTimeUnits, between lines [280, 309])</i></small></a>
+Snippet extracted from 📝<a href="../../../src/components/timebar/TimeBar.tsx#L182-L211">TimeBar.tsx <small><i>(region AvailableTimeUnits, between lines [182, 211])</i></small></a>
 ```java
-export const ALL_TIME_UNITS = [
+export const ALL_TIME_UNITS: TimeUnit[] = [
     new SecondTimeUnit(),
-    new FiveSecondTimeUnit(),
-    new TenSecondTimeUnit(),
-    new FifteenSecondTimeUnit(),
-    new ThirtySecondTimeUnit(),
+    new SecondTimeUnit({ multiple: 5 }),
+    new SecondTimeUnit({ multiple: 10 }),
+    new SecondTimeUnit({ multiple: 15 }),
+    new SecondTimeUnit({ multiple: 30 }),
     new MinuteTimeUnit(),
-    new FiveMinuteTimeUnit(),
-    new TenMinuteTimeUnit(),
-    new FifteenMinuteTimeUnit(),
-    new ThirtyMinuteTimeUnit(),
+    new MinuteTimeUnit({ multiple: 5 }),
+    new MinuteTimeUnit({ multiple: 10 }),
+    new MinuteTimeUnit({ multiple: 15 }),
+    new MinuteTimeUnit({ multiple: 30 }),
     new HourTimeUnit(),
-    new TwoHourTimeUnit(),
-    new FourHourTimeUnit(),
-    new SixHourTimeUnit(),
-    new TwelveHourTimeUnit(),
+    new HourTimeUnit({ multiple: 2 }),
+    new HourTimeUnit({ multiple: 4 }),
+    new HourTimeUnit({ multiple: 6 }),
+    new HourTimeUnit({ multiple: 12 }),
     new DayTimeUnit(),
-    new TwoDayTimeUnit(),
-    new ThreeDayTimeUnit(),
+    new DayTimeUnit({ multiple: 2 }),
+    new DayTimeUnit({ multiple: 3 }),
     new WeekTimeUnit(),
-    new TwoWeekTimeUnit(),
+    new WeekTimeUnit({ multiple: 2 }),
     new MonthTimeUnit(),
-    new TwoMonthTimeUnit(),
-    new ThreeMonthTimeUnit(),
-    new SixMonthTimeUnit(),
+    new MonthTimeUnit({ multiple: 2 }),
+    new MonthTimeUnit({ multiple: 3 }),
+    new MonthTimeUnit({ multiple: 6 }),
     new YearTimeUnit(),
-    new TwoYearTimeUnit(),
-    new FiveYearTimeUnit(),
-    new TenYearTimeUnit(),
+    new YearTimeUnit({ multiple: 2 }),
+    new YearTimeUnit({ multiple: 5 }),
+    new YearTimeUnit({ multiple: 10 }),
 ];
 ```
 ---
@@ -85,20 +85,39 @@ Each time unit accepts (optionally) in its constructor:
 - `multiple`: e.g. `new HourTimeUnit({ multiple: 3 })` => segments of 3 hours
 - `timeFormat`: a [moment format](https://momentjs.com/docs/#/displaying/format/), e.g. `new HourTimeUnit({ timeFormat: "h A" })`
 
+The default time units of the top row have formats that contain the date:
+---
+Snippet extracted from 📝<a href="../../../src/components/timebar/TimeBar.tsx#L218-L226">TimeBar.tsx <small><i>(region DefaultTopTimeUnits, between lines [218, 226])</i></small></a>
+```java
+export const DEFAULT_TOP_TIME_UNITS: TimeUnit[] = [
+    new MinuteTimeUnit({ timeFormat: "D MMM YYYY, HH:mm" }),
+    new HourTimeUnit({ timeFormat: "ddd, D MMM YYYY, HH:00" }),
+    new DayTimeUnit({ timeFormat: "ddd, D MMM YYYY" }),
+    new MonthTimeUnit({ timeFormat: "MMMM YYYY" }),
+    new YearTimeUnit(),
+    new YearTimeUnit({ multiple: 5 }),
+    new YearTimeUnit({ multiple: 10 }),
+];
+```
+---
+
 ## `timeBarProps`:
 | Prop | Default | Description |
 |---|---|---|
-| `topTimeUnits` | `ALL_TIME_UNITS` | Candidate time units for the top row |
-| `topMinLabelSizeInPixels` | `60` | Minimum width of a top row interval |
+| `topTimeUnits` | `DEFAULT_TOP_TIME_UNITS` | Candidate time units for the top row |
+| `topMinLabelSizeInPixels` | `120` | Minimum width of a top row interval |
 | `bottomTimeUnits` | `ALL_TIME_UNITS` | Candidate time units for the bottom row |
 | `bottomMinLabelSizeInPixels` | `30` | Minimum width of a bottom row interval |
-| `unsupportedSizeMessage` | the cursor time | Displayed when no time unit fits |
+| `unsupportedSizeMessage` | "Time scale unavailable for current view size" | Displayed when no time unit fits |
+
+Like the old `Timebar`, the cursor time (cf. `Timeline.showCursorTime`) is displayed in the top row, the selected ranges
+are highlighted, and the bottom row gives the lines of `BackgroundLayer.verticalGrid`.
 
 ## Customization example:
 The top row displays the day; the bottom row displays all the 24 hours, w/ a custom format.
 
 ---
-Snippet extracted from 📝<a href="../../src/testsAreDemo/TimeBarTad.tsx#L128-L133">TimeBarTad.tsx <small><i>(region Customization, between lines [128, 133])</i></small></a>
+Snippet extracted from 📝<a href="../../src/testsAreDemo/TimeBarTad.tsx#L166-L171">TimeBarTad.tsx <small><i>(region Customization, between lines [166, 171])</i></small></a>
 ```java
 const timeBarProps = {
     topTimeUnits: [new DayTimeUnit()],
@@ -119,10 +138,26 @@ const timeBarProps = {
 </td></tr>
 <tr><td>
 
-* GIVEN `timeBarProps={{}}` (i.e. default time units)
+* GIVEN `timeBarProps={{}}` (i.e. default time units) AND an interval of 1 day
 * THEN both the top and the bottom rows are displayed
-* AND1 the bottom row has more (i.e. smaller) intervals than the top row
-* AND2 the intervals of each row cover the whole width of the time bar
+* AND1 the top row displays the day
+* AND2 the bottom row has more (i.e. smaller) intervals than the top row
+* AND3 the intervals of each row cover the whole width of the time bar
+</td></tr>
+</table>
+
+<a id="whenZoomingThenIntermediateStepOf30Minutes"></a>
+<table>
+<tr><td> 
+
+`@Scenario` `whenZoomingThenIntermediateStepOf30Minutes()`<br />
+</td></tr>
+<tr><td>
+
+* GIVEN `timeBarProps={{}}` (i.e. default time units)
+* WHEN zooming so that a 30 minutes segment is ~40px wide (i.e. 15 minutes is too small, but 1 hour is not needed)
+* THEN the bottom row uses the intermediate step of 30 minutes
+* AND the top row displays the day
 </td></tr>
 </table>
 
@@ -148,9 +183,9 @@ const timeBarProps = {
 </td></tr>
 <tr><td>
 
-* GIVEN `topTimeUnits = [HourTimeUnit]` AND `bottomTimeUnits = [HourTimeUnit, ThirtyMinuteTimeUnit]`
+* GIVEN `topTimeUnits = [HourTimeUnit]` AND `bottomTimeUnits = [HourTimeUnit, MinuteTimeUnit w/ multiple 30]`
 * THEN the top row uses hours
-* AND the bottom row skips `HourTimeUnit` (not smaller than the top one) and uses `ThirtyMinuteTimeUnit`
+* AND the bottom row skips `HourTimeUnit` (not smaller than the top one) and uses 30 minutes
 </td></tr>
 </table>
 
@@ -162,8 +197,21 @@ const timeBarProps = {
 </td></tr>
 <tr><td>
 
-* GIVEN only time units bigger than the displayed interval (i.e. `YearTimeUnit` for an interval of 1 day) AND a custom `unsupportedSizeMessage`
+* GIVEN only time units too small to be readable (i.e. `SecondTimeUnit` for an interval of 1 day) AND a custom `unsupportedSizeMessage`
 * THEN no row is displayed
 * AND the custom message is displayed
+</td></tr>
+</table>
+
+<a id="whenVerticalGrid"></a>
+<table>
+<tr><td> 
+
+`@Scenario` `whenVerticalGrid()`<br />
+</td></tr>
+<tr><td>
+
+* GIVEN `timeBarProps` AND a `BackgroundLayer` w/ `verticalGrid`
+* THEN the vertical grid has one line per interval of the bottom row, w/ the same widths
 </td></tr>
 </table>

@@ -569,7 +569,10 @@ export default class Timeline extends React.Component {
     zoomEnabled: PropTypes.oneOfType([PropTypes.bool, PropTypes.func]),
 
     /**
-     * @type { TimeBarProps }
+     * If present, the new `TimeBar` is used, w/ time units (e.g. intermediate steps like 30 minutes) chosen automatically, or
+     * configured via these props. If `undefined`, the old `Timebar` is used (i.e. the default).
+     *
+     * @type { import('./components/timebar/TimeBar').TimelineTimeBarProps | undefined }
      */
     timeBarProps: PropTypes.shape({
       topTimeUnits: PropTypes.arrayOf(PropTypes.object),
@@ -2073,7 +2076,7 @@ export default class Timeline extends React.Component {
   getCursor() {
     const {showCursorTime, cursorTimeFormat} = this.props;
     const {cursorTime} = this.state;
-    return showCursorTime && cursorTime ? cursorTime.clone().format(cursorTimeFormat) : undefined;
+    return showCursorTime && cursorTime ? cursorTime.clone().format(cursorTimeFormat) : null;
   }
 
   /**
@@ -2571,10 +2574,12 @@ export default class Timeline extends React.Component {
                     {this.props.timeBarProps ? (
                       <TimeBar
                         componentId={this.props.componentId}
-                        unsupportedSizeMessage={this.getCursor()}
+                        cursorTime={this.getCursor()}
                         start={this.getStartDate()}
                         end={this.getEndDate()}
                         width={timelineContentWidth}
+                        selectedRanges={this.state.selection}
+                        setVerticalGridLines={this.setVerticalGridLines}
                         {...this.props.timeBarProps}
                       />
                     ) : (

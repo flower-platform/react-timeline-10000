@@ -1,30 +1,32 @@
-import { DayTimeUnit, HourTimeUnit, ThirtyMinuteTimeUnit, TimeBarProps, YearTimeUnit, timeBarTestIds } from "@famiprog-foundation/react-gantt";
+import { BackgroundLayer, DayTimeUnit, HourTimeUnit, MinuteTimeUnit, SecondTimeUnit, Timeline, timeBarTestIds } from "@famiprog-foundation/react-gantt";
 import { Scenario, render, tad } from "@famiprog-foundation/tests-are-demo";
+import React from "react";
 import { Main } from "../stories/basic/Basic.stories";
+import { d } from "../stories/sampleData";
 
 const ID = "r9k1_";
 const TIME_BAR = ID + timeBarTestIds.timeBar;
 const INNER_TOP = ID + timeBarTestIds.timeBarInnerTop;
 const INNER_BOTTOM = ID + timeBarTestIds.timeBarInnerBottom;
-const ITEM = ID + timeBarTestIds.timeBarItem;
 const UNSUPPORTED_SIZE_MESSAGE = ID + timeBarTestIds.unsupportedSizeMessage;
+
+const START_DATE = d('2018-09-20');
+const THIRTY_MINUTES = 30 * 60 * 1000;
 
 export class TimeBarTad {
 
     async before() {
-        // #region Activation
-        render(<Main /*Timeline */ timeBarProps={{}} />);
-        // #endregion
+        render(<Main timeBarProps={{}} />);
         await this.waitForTestId(INNER_BOTTOM);
     }
 
     /**
-     * Re-renders the timeline (displaying 2018-09-20 00:00 -> 2018-09-21 00:00) with the given `timeBarProps`.
+     * Re-renders the timeline (by default displaying 2018-09-20 00:00 -> 2018-09-21 00:00) with the given props.
      * `render(<></>)` first, to be sure the previous Timeline/TimeBar state is discarded.
      */
-    private async renderWithTimeBarProps(timeBarProps: Partial<TimeBarProps>, testIdToWaitFor: string) {
+    private async renderTimeline(props: Partial<React.ComponentProps<typeof Timeline>>, testIdToWaitFor: string) {
         render(<></>);
-        render(<Main timeBarProps={timeBarProps} />);
+        render(<Main {...props} />);
         await this.waitForTestId(testIdToWaitFor);
     }
 
@@ -32,30 +34,34 @@ export class TimeBarTad {
         await tad.waitForWhile(() => !tad.screenCapturing.queryByTestId(testId));
     }
 
-    private getRowItems(row: HTMLElement): HTMLElement[] {
-        return Array.from(row.querySelectorAll<HTMLElement>("[data-testid^='" + ITEM + "_']"));
+    private getRowItems(rowTestId: string): HTMLElement[] {
+        const row = tad.screenCapturing.getByTestId(rowTestId);
+        return Array.from(row.querySelectorAll<HTMLElement>("[data-testid^='" + rowTestId + "_" + timeBarTestIds.timeBarItem + "_']"));
     }
 
-    private getItemLabel(row: HTMLElement, index: number) {
-        return tad.withinCapturing(row).getByTestId(ITEM + "_" + index).textContent;
+    private getItemLabel(rowTestId: string, index: number) {
+        return tad.screenCapturing.getByTestId(rowTestId + "_" + timeBarTestIds.timeBarItem + "_" + index).textContent;
     }
 
     /**
      * The `TimeBar` component displays time intervals across two distinct header rows (top and bottom).
+     * The top row gives the context (e.g. the day), and the bottom row the detail (e.g. the hours).
      *
      * **Note**: The bottom row **always** has a smaller time unit (interval) than the top row.
      *
      * @img timebar.png
      *
      * ## Activation:
-     * Pass `timeBarProps` to the `Timeline`. W/ an empty object, both rows use the default time units (i.e. all available ones).
+     * Pass `timeBarProps` to the `Timeline`. W/ an empty object, the default time units are used.
+     * If `timeBarProps` is `undefined`, the old `Timebar` is used.
      *
-     * <IncludeSnippetJava src="TimeBarTad.tsx" region="Activation" />
+     * ```tsx
+     * <Timeline startDate={...} endDate={...} groups={...} items={...} timeBarProps={{}} />
+     * ```
      *
      * ## How the time unit of a row is chosen:
      * Each row has its own list of time units. Each time the displayed interval or the width changes, the **first** time unit from the list that:
-     * - is not longer than the displayed interval,
-     * - AND has a label at least `topMinLabelSizeInPixels` / `bottomMinLabelSizeInPixels` wide,
+     * - has a segment at least `topMinLabelSizeInPixels` / `bottomMinLabelSizeInPixels` wide,
      * - AND (bottom row only) is strictly shorter than the time unit chosen for the top row
      *
      * is used. So the list should be ordered from the shortest to the longest time unit.
@@ -68,14 +74,20 @@ export class TimeBarTad {
      * - `multiple`: e.g. `new HourTimeUnit({ multiple: 3 })` => segments of 3 hours
      * - `timeFormat`: a [moment format](https://momentjs.com/docs/#/displaying/format/), e.g. `new HourTimeUnit({ timeFormat: "h A" })`
      *
+     * The default time units of the top row have formats that contain the date:
+     * <IncludeSnippetJava src="../../../src/components/timebar/TimeBar.tsx" region="DefaultTopTimeUnits" />
+     *
      * ## `timeBarProps`:
      * | Prop | Default | Description |
      * |---|---|---|
-     * | `topTimeUnits` | `ALL_TIME_UNITS` | Candidate time units for the top row |
-     * | `topMinLabelSizeInPixels` | `60` | Minimum width of a top row interval |
+     * | `topTimeUnits` | `DEFAULT_TOP_TIME_UNITS` | Candidate time units for the top row |
+     * | `topMinLabelSizeInPixels` | `120` | Minimum width of a top row interval |
      * | `bottomTimeUnits` | `ALL_TIME_UNITS` | Candidate time units for the bottom row |
      * | `bottomMinLabelSizeInPixels` | `30` | Minimum width of a bottom row interval |
-     * | `unsupportedSizeMessage` | the cursor time | Displayed when no time unit fits |
+     * | `unsupportedSizeMessage` | "Time scale unavailable for current view size" | Displayed when no time unit fits |
+     *
+     * Like the old `Timebar`, the cursor time (cf. `Timeline.showCursorTime`) is displayed in the top row, the selected ranges
+     * are highlighted, and the bottom row gives the lines of `BackgroundLayer.verticalGrid`.
      *
      * ## Customization example:
      * The top row displays the day; the bottom row displays all the 24 hours, w/ a custom format.
@@ -87,10 +99,11 @@ export class TimeBarTad {
     }
 
     /**
-     * * GIVEN `timeBarProps={{}}` (i.e. default time units)
+     * * GIVEN `timeBarProps={{}}` (i.e. default time units) AND an interval of 1 day
      * * THEN both the top and the bottom rows are displayed
-     * * AND1 the bottom row has more (i.e. smaller) intervals than the top row
-     * * AND2 the intervals of each row cover the whole width of the time bar
+     * * AND1 the top row displays the day
+     * * AND2 the bottom row has more (i.e. smaller) intervals than the top row
+     * * AND3 the intervals of each row cover the whole width of the time bar
      */
     @Scenario()
     async whenDefaultTimeBarProps() {
@@ -98,22 +111,47 @@ export class TimeBarTad {
         // already rendered by before()
 
         tad.ref("THEN");
-        const top = tad.screenCapturing.getByTestId(INNER_TOP);
-        const bottom = tad.screenCapturing.getByTestId(INNER_BOTTOM);
-        await tad.assertWaitable.exists(top);
-        await tad.assertWaitable.exists(bottom);
+        await tad.assertWaitable.exists(tad.screenCapturing.getByTestId(INNER_TOP));
+        await tad.assertWaitable.exists(tad.screenCapturing.getByTestId(INNER_BOTTOM));
 
         tad.ref("AND1");
-        const topItems = this.getRowItems(top);
-        const bottomItems = this.getRowItems(bottom);
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_TOP, 0), "Thu, 20 Sep 2018");
+
+        tad.ref("AND2");
+        const topItems = this.getRowItems(INNER_TOP);
+        const bottomItems = this.getRowItems(INNER_BOTTOM);
         await tad.assertWaitable.isTrue(topItems.length > 0);
         await tad.assertWaitable.isTrue(bottomItems.length > topItems.length);
 
-        tad.ref("AND2");
+        tad.ref("AND3");
         const timeBarWidth = tad.screenCapturing.getByTestId(TIME_BAR).getBoundingClientRect().width;
         const sumWidths = (items: HTMLElement[]) => items.reduce((sum, item) => sum + item.getBoundingClientRect().width, 0);
         await tad.assertWaitable.approximately(sumWidths(topItems), timeBarWidth, 1);
         await tad.assertWaitable.approximately(sumWidths(bottomItems), timeBarWidth, 1);
+    }
+
+    /**
+     * * GIVEN `timeBarProps={{}}` (i.e. default time units)
+     * * WHEN zooming so that a 30 minutes segment is ~40px wide (i.e. 15 minutes is too small, but 1 hour is not needed)
+     * * THEN the bottom row uses the intermediate step of 30 minutes
+     * * AND the top row displays the day
+     */
+    @Scenario()
+    async whenZoomingThenIntermediateStepOf30Minutes() {
+        tad.ref("GIVEN");
+        const width = tad.screenCapturing.getByTestId(TIME_BAR).getBoundingClientRect().width;
+
+        tad.ref("WHEN");
+        const numberOfSegments = Math.round(width / 40);
+        await this.renderTimeline({ timeBarProps: {}, startDate: START_DATE, endDate: START_DATE + numberOfSegments * THIRTY_MINUTES }, INNER_BOTTOM);
+
+        tad.ref("THEN");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 0), "00");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 1), "30");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 2), "00");
+
+        tad.ref("AND");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_TOP, 0), "Thu, 20 Sep 2018");
     }
 
     /**
@@ -132,48 +170,46 @@ export class TimeBarTad {
             bottomMinLabelSizeInPixels: 1
         };
         // #endregion
-        await this.renderWithTimeBarProps(timeBarProps, INNER_BOTTOM);
+        await this.renderTimeline({ timeBarProps }, INNER_BOTTOM);
 
         tad.ref("THEN");
-        const top = tad.screenCapturing.getByTestId(INNER_TOP);
-        await tad.assertWaitable.equal(this.getItemLabel(top, 0), "Thu, 20");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_TOP, 0), "Thu, 20");
 
         tad.ref("AND");
-        const bottom = tad.screenCapturing.getByTestId(INNER_BOTTOM);
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 0), "0");
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 1), "1");
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 23), "23");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 0), "0");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 1), "1");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 23), "23");
     }
 
     /**
-     * * GIVEN `topTimeUnits = [HourTimeUnit]` AND `bottomTimeUnits = [HourTimeUnit, ThirtyMinuteTimeUnit]`
+     * * GIVEN `topTimeUnits = [HourTimeUnit]` AND `bottomTimeUnits = [HourTimeUnit, MinuteTimeUnit w/ multiple 30]`
      * * THEN the top row uses hours
-     * * AND the bottom row skips `HourTimeUnit` (not smaller than the top one) and uses `ThirtyMinuteTimeUnit`
+     * * AND the bottom row skips `HourTimeUnit` (not smaller than the top one) and uses 30 minutes
      */
     @Scenario()
     async whenBottomTimeUnitIsNotSmallerThanTopTimeUnit() {
         tad.ref("GIVEN");
-        await this.renderWithTimeBarProps({
-            topTimeUnits: [new HourTimeUnit()],
-            topMinLabelSizeInPixels: 1,
-            bottomTimeUnits: [new HourTimeUnit(), new ThirtyMinuteTimeUnit()],
-            bottomMinLabelSizeInPixels: 1
+        await this.renderTimeline({
+            timeBarProps: {
+                topTimeUnits: [new HourTimeUnit()],
+                topMinLabelSizeInPixels: 1,
+                bottomTimeUnits: [new HourTimeUnit(), new MinuteTimeUnit({ multiple: 30 })],
+                bottomMinLabelSizeInPixels: 1
+            }
         }, INNER_BOTTOM);
 
         tad.ref("THEN");
-        const top = tad.screenCapturing.getByTestId(INNER_TOP);
-        await tad.assertWaitable.equal(this.getItemLabel(top, 0), "00");
-        await tad.assertWaitable.equal(this.getItemLabel(top, 1), "01");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_TOP, 0), "00");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_TOP, 1), "01");
 
         tad.ref("AND");
-        const bottom = tad.screenCapturing.getByTestId(INNER_BOTTOM);
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 0), "00");
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 1), "30");
-        await tad.assertWaitable.equal(this.getItemLabel(bottom, 2), "00");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 0), "00");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 1), "30");
+        await tad.assertWaitable.equal(this.getItemLabel(INNER_BOTTOM, 2), "00");
     }
 
     /**
-     * * GIVEN only time units bigger than the displayed interval (i.e. `YearTimeUnit` for an interval of 1 day) AND a custom `unsupportedSizeMessage`
+     * * GIVEN only time units too small to be readable (i.e. `SecondTimeUnit` for an interval of 1 day) AND a custom `unsupportedSizeMessage`
      * * THEN no row is displayed
      * * AND the custom message is displayed
      */
@@ -181,10 +217,12 @@ export class TimeBarTad {
     async whenNoTimeUnitFits() {
         tad.ref("GIVEN");
         const message = "Custom unsupported size message";
-        await this.renderWithTimeBarProps({
-            topTimeUnits: [new YearTimeUnit()],
-            bottomTimeUnits: [new YearTimeUnit()],
-            unsupportedSizeMessage: message
+        await this.renderTimeline({
+            timeBarProps: {
+                topTimeUnits: [new SecondTimeUnit()],
+                bottomTimeUnits: [new SecondTimeUnit()],
+                unsupportedSizeMessage: message
+            }
         }, UNSUPPORTED_SIZE_MESSAGE);
 
         tad.ref("THEN");
@@ -193,5 +231,29 @@ export class TimeBarTad {
 
         tad.ref("AND");
         await tad.assertWaitable.equal(tad.screenCapturing.getByTestId(UNSUPPORTED_SIZE_MESSAGE).textContent, message);
+    }
+
+    /**
+     * * GIVEN `timeBarProps` AND a `BackgroundLayer` w/ `verticalGrid`
+     * * THEN the vertical grid has one line per interval of the bottom row, w/ the same widths
+     */
+    @Scenario()
+    async whenVerticalGrid() {
+        tad.ref("GIVEN");
+        await this.renderTimeline({
+            timeBarProps: { topTimeUnits: [new DayTimeUnit()], bottomTimeUnits: [new HourTimeUnit()], bottomMinLabelSizeInPixels: 1 },
+            backgroundLayer: <BackgroundLayer verticalGrid />
+        }, INNER_BOTTOM);
+
+        tad.ref("THEN");
+        const bottomItems = this.getRowItems(INNER_BOTTOM);
+        const getGridLines = () => Array.from(document.querySelectorAll<HTMLElement>(".rct9k-id-r9k1 .rct9k-background-layer-vertical-line"));
+        await tad.waitForWhile(() => getGridLines().length === 0);
+        const gridLines = getGridLines();
+        await tad.assertWaitable.equal(gridLines.length, bottomItems.length);
+        await tad.assertWaitable.equal(gridLines.length, 24);
+        for (let i = 0; i < gridLines.length; i++) {
+            await tad.assertWaitable.approximately(gridLines[i].getBoundingClientRect().width, bottomItems[i].getBoundingClientRect().width, 1);
+        }
     }
 }

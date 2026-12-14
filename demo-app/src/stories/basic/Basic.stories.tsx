@@ -10,7 +10,7 @@ export default {
   title: 'Features/Basic'
 };
 
-export const Main = (props:any) => {
+export const Main = (props: Partial<React.ComponentProps<typeof Timeline>>) => {
   // the rows (aka groups)
   // id is mandatory; should: be numeric, start from 0, have consecutive values
   const humanResources: Group[] = [...someHumanResources, { id: 4, title: 'George Walsh' }];
