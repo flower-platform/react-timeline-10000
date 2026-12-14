@@ -411,6 +411,14 @@
   border-top: 1px solid #ccc;
 }
 
+/* new TimeBar (i.e. Timeline.timeBarProps): a label that doesn't fit (e.g. the 1st segment, cut by the start date) is clipped, */
+/* instead of overlapping the next segment */
+.rct9k-timebar-with-time-units .rct9k-timebar-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: top;
+}
+
 .rct9k-timebar-item-selected {
   background-color: lightblue;
 }

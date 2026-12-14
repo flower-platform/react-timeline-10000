@@ -55,6 +55,14 @@ export abstract class TimeUnit {
         this.timeFormat = options?.timeFormat ?? defaultTimeFormat;
     }
 
+    /**
+     * @returns a new time unit of the same type, w/ the same `multiple`, overridden by `options`
+     */
+    public copy(options?: TimeUnitOptions): TimeUnit {
+        const TimeUnitClass = this.constructor as new (options?: TimeUnitOptions) => TimeUnit;
+        return new TimeUnitClass({ multiple: this.multiple, timeFormat: this.timeFormat, ...options });
+    }
+
     public averageSegmentPeriod(): number {
         return this.multiple * this.milliseconds;
     }
@@ -212,18 +220,28 @@ export const ALL_TIME_UNITS: TimeUnit[] = [
 // #endregion
 
 /**
- * The top row gives the context (i.e. the date) for the bottom row. Hence the formats contain the date.
+ * @returns a format that contains the date, so that the top row gives the context (e.g. the day) for the bottom row
+ */
+function getTopTimeFormat(timeUnit: TimeUnit): string {
+    if (timeUnit instanceof SecondTimeUnit) {
+        return "D MMM YYYY, HH:mm:ss";
+    } else if (timeUnit instanceof MinuteTimeUnit || timeUnit instanceof HourTimeUnit) {
+        return "D MMM YYYY, HH:mm";
+    } else if (timeUnit instanceof DayTimeUnit) {
+        return "ddd, D MMM YYYY";
+    } else if (timeUnit instanceof WeekTimeUnit) {
+        return "D MMM YYYY";
+    } else if (timeUnit instanceof MonthTimeUnit) {
+        return "MMMM YYYY";
+    }
+    return timeUnit.timeFormat;
+}
+
+/**
+ * The same time units as `ALL_TIME_UNITS`, but w/ formats that contain the date.
  */
 // #region DefaultTopTimeUnits
-export const DEFAULT_TOP_TIME_UNITS: TimeUnit[] = [
-    new MinuteTimeUnit({ timeFormat: "D MMM YYYY, HH:mm" }),
-    new HourTimeUnit({ timeFormat: "ddd, D MMM YYYY, HH:00" }),
-    new DayTimeUnit({ timeFormat: "ddd, D MMM YYYY" }),
-    new MonthTimeUnit({ timeFormat: "MMMM YYYY" }),
-    new YearTimeUnit(),
-    new YearTimeUnit({ multiple: 5 }),
-    new YearTimeUnit({ multiple: 10 }),
-];
+export const DEFAULT_TOP_TIME_UNITS: TimeUnit[] = ALL_TIME_UNITS.map(timeUnit => timeUnit.copy({ timeFormat: getTopTimeFormat(timeUnit) }));
 // #endregion
 
 /**
@@ -253,7 +271,7 @@ export type TimeBarProps = TimelineTimeBarProps & {
     end: moment.Moment;
     width: number;
     /**
-     * If present, displayed in the biggest segment of the top row (like in the old `Timebar`).
+     * If present, displayed (instead of `unsupportedSizeMessage`) when no time unit fits.
      */
     cursorTime?: string | null;
     /**
@@ -278,7 +296,8 @@ export class TimeBar extends React.Component<TimeBarProps> {
 
     static defaultProps = {
         topTimeUnits: DEFAULT_TOP_TIME_UNITS,
-        topMinLabelSizeInPixels: 120,
+        // the labels of the top row are longer, because they contain the date
+        topMinLabelSizeInPixels: 130,
         bottomTimeUnits: ALL_TIME_UNITS,
         bottomMinLabelSizeInPixels: 30,
         unsupportedSizeMessage: "Time scale unavailable for current view size"
@@ -323,7 +342,8 @@ export class TimeBar extends React.Component<TimeBarProps> {
         }
         const pixelsPerMs = width / duration;
 
-        const timeUnit = timeUnits.find(timeUnit => timeUnit.averageSegmentPeriod() * pixelsPerMs >= minLabelSizeInPixels
+        const timeUnit = timeUnits.find(timeUnit => timeUnit.averageSegmentPeriod() <= duration
+            && timeUnit.averageSegmentPeriod() * pixelsPerMs >= minLabelSizeInPixels
             && (!maxSegmentPeriod || timeUnit.averageSegmentPeriod() < maxSegmentPeriod));
         if (!timeUnit) {
             return { intervals: [] };
@@ -344,17 +364,15 @@ export class TimeBar extends React.Component<TimeBarProps> {
         return { intervals, timeUnit };
     }
 
-    protected renderRow(intervals: Interval[], className: string, testId: string, cursorTime?: string | null) {
+    protected renderRow(intervals: Interval[], className: string, testId: string) {
         if (!intervals.length) {
             return null;
         }
-        // like the old Timebar: the cursor time is displayed in the biggest segment
-        const cursorIndex = cursorTime ? intervals.reduce((biggest, interval, index) => interval.width > intervals[biggest].width ? index : biggest, 0) : -1;
         return <div className={"rct9k-timebar-inner " + className} data-testid={testId}>
             {intervals.map((interval, index) =>
                 <span key={index} className={"rct9k-timebar-item" + (interval.isSelected ? " rct9k-timebar-item-selected" : "")}
-                    style={{ width: intToPix(interval.width) }} data-testid={testId + "_" + timeBarTestIds.timeBarItem + "_" + index}>
-                    {index === cursorIndex ? `${interval.label} [${cursorTime}]` : interval.label}
+                    style={{ width: intToPix(interval.width) }} title={interval.label} data-testid={testId + "_" + timeBarTestIds.timeBarItem + "_" + index}>
+                    {interval.label}
                 </span>
             )}
         </div>;
@@ -363,14 +381,14 @@ export class TimeBar extends React.Component<TimeBarProps> {
     render() {
         const { topIntervals, bottomIntervals } = this.getRows();
         const prefix = this.props.componentId + "_";
-        return <div className="rct9k-timebar" style={{ width: this.props.width }} data-testid={prefix + timeBarTestIds.timeBar}>
+        return <div className="rct9k-timebar rct9k-timebar-with-time-units" style={{ width: this.props.width }} data-testid={prefix + timeBarTestIds.timeBar}>
             <div className="rct9k-timebar-outer" style={{ width: this.props.width }}>
                 {topIntervals.length === 0 && bottomIntervals.length === 0
                     ? <div className="rct9k-timebar-inner" style={{ textAlign: 'center' }} data-testid={prefix + timeBarTestIds.unsupportedSizeMessage}>
-                        {this.props.unsupportedSizeMessage}
+                        {this.props.cursorTime || this.props.unsupportedSizeMessage}
                     </div>
                     : <>
-                        {this.renderRow(topIntervals, "rct9k-timebar-inner-top", prefix + timeBarTestIds.timeBarInnerTop, this.props.cursorTime)}
+                        {this.renderRow(topIntervals, "rct9k-timebar-inner-top", prefix + timeBarTestIds.timeBarInnerTop)}
                         {this.renderRow(bottomIntervals, "rct9k-timebar-inner-bottom", prefix + timeBarTestIds.timeBarInnerBottom)}
                     </>
                 }
