@@ -6,8 +6,8 @@
   "types": "./types/index.d.ts",
   "scripts": {
     "generate-featurebook-ts": "generate-featurebook-ts src/featurebookTs/rootTad.ts",
-    "lib-build": "rm -rf lib types && yarn tsc && babel src --out-dir lib -x '.js,.jsx,.mdx,.html,.tsx,.ts' --ignore **/demo.js,**/demo_index.js,**/demo.html,**/demo/,**/setupTests.js,**/*/*.test.js,**/stories/,**/testsAreDemo --copy-files --source-maps inline --no-copy-ignored",
-    "local-pack": "yarn lib-build && mkdir -p dist-local && yarn pack --filename dist-local/crispico-react-timeline-10000-$npm_package_version.tgz",
+    "lib-build": "rm -rf lib types && yarn tsc && babel src --out-dir lib -x '.js,.jsx,.mdx,.html,.tsx,.ts' --ignore **/demo.js,**/demo_index.js,**/demo.html,**/demo/,**/setupTests.js,**/*/*.test.js,**/stories/,**/testsAreDemo,**/featurebookTs --copy-files --source-maps inline --no-copy-ignored",
+    "local-pack": "yarn lib-build && mkdir -p dist-local && yarn pack --filename dist-local/crispico-react-timeline-10000-$npm_package_version.tgz && echo && echo \"Put in your app's package.json:\" && echo \"\\\"$npm_package_name\\\": \\\"file:$PWD/dist-local/crispico-react-timeline-10000-$npm_package_version.tgz\\\",\"",
     "prepare": "husky",
     "pretty": "prettier --write --tab-width 4 \"src/**/*.js\"",
     "tsc": "tsc && cp src/types.d.ts types/types.d.ts"
