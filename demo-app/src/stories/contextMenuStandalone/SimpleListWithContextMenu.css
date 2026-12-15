@@ -1,0 +1,25 @@
+.SimpleList {
+    width: 400px;
+    min-height: 300px;
+    padding: 4px;
+    border: 1px solid #d4d4d5;
+    border-radius: 4px;
+    user-select: none;
+}
+
+.SimpleList_item {
+    padding: 8px 12px;
+    margin-bottom: 2px;
+    border-radius: 3px;
+    cursor: default;
+}
+
+.SimpleList_item:hover {
+    background-color: #f3f4f5;
+}
+
+.SimpleList_item_selected,
+.SimpleList_item_selected:hover {
+    background-color: #2185d0;
+    color: white;
+}

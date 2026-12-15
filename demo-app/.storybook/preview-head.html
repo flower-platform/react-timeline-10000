@@ -1,0 +1,17 @@
+<script>
+  // @famiprog-foundation/tests-are-demo bundles @crispico/foundation-gwt-js. Its GWT loader (FoundationGwtJs.nocache.js,
+  // computeScriptBase()) calls document.write() when imported. Storybook imports story modules lazily, i.e. after the
+  // document finished loading; at that moment document.write() does an implicit document.open() and wipes the whole
+  // preview page => "Error loading story index: Cannot read properties of null (reading 'setAttribute')" for every story.
+  // So, after loading, we append the markup instead of re-opening the document.
+  (function () {
+    var originalWrite = document.write;
+    document.write = function () {
+      if (document.readyState === 'loading') {
+        return originalWrite.apply(document, arguments);
+      }
+      var html = Array.prototype.join.call(arguments, '');
+      (document.body || document.head).insertAdjacentHTML('beforeend', html);
+    };
+  })();
+</script>

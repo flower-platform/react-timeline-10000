@@ -1,5 +1,9 @@
 ## Unreleased
 
+* ContextMenu: groups of actions (`IAction.composed`), modeled after flower-platform: the actions are a flat list, a child points to its group via `IAction.parentKey` (so the group doesn't know its children); `IAction.orderIndex`, `IAction.delegateIfSingleChild`. Click on the group => expands/collapses its children, in the same menu
+
+* `computeSelection()`: the selection logic, usable w/o `SelectionHolder` (cf. story "Context Menu Standalone")
+
 ## v2.18.0
 
 * [ContextMenu: new `IAction.key`, used in the `data-testid` of the menu entry instead of its index](https://github.com/flower-platform/react-timeline-10000/pull/109)

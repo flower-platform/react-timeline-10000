@@ -1,53 +1,58 @@
 import React from "react";
+import { computeSelection, ComputeSelectionOptions, SelectionEvent, SelectionKey } from "./selectionUtils";
 
 interface SelectionHolderProps {
-   
+
   /**
-   * This property "dictates" the selection. 
-   * I.e. if this property is set, the selection doesn't change anymore when user interaction happens. 
+   * This property "dictates" the selection.
+   * I.e. if this property is set, the selection doesn't change anymore when user interaction happens.
    */
-  selectedItems: (number | string)[];
+  selectedItems?: SelectionKey[];
 
   /**
      * The host component should listen when the selection changes by passing this property
      * (e.g. of usecase: for updating the item renderers).
+     *
+     * When this is called, `getSelectedItems()` already returns the new selection. So the host may simply
+     * re-render (e.g. `forceUpdate()`), and read the selection during render, via `getSelectedItems()`.
      */
-  selectionChangedHandler : (selectedItems: (number | string)[]) => void;
-}
-
-interface SelectionHolderState {
-  
-  /**
-   * If the host components needs access to the selected items it should use this
-   */
-  selectedItems: (number | string)[];
+  selectionChangedHandler?: (selectedItems: SelectionKey[]) => void;
 }
 
 /**
  * This is a  helper non-vizual component meant to compute and hold the selection for other host components like: gantt, table, etc
  * The host component should call `addRemoveItems` and listen for selection change by setting `selectionChangedHandler`
- * 
+ *
+ * The logic is in `computeSelection()`. Use directly that function, if the host prefers to keep the selection in its own state
+ * (e.g. Redux). Use this component, if the host prefers not to keep the selection.
+ *
+ * The selection is NOT kept in the React state, but in a field, updated synchronously. Otherwise, when the host is notified
+ * (from within a React event handler, i.e. w/ batched updates), the state wouldn't be updated yet; and a host that re-renders
+ * (being a parent, it renders before this) would read the old selection.
+ *
  * @author Daniela Buzatu
  */
-export class SelectionHolder extends React.Component<SelectionHolderProps, SelectionHolderState> {
+export class SelectionHolder extends React.Component<SelectionHolderProps> {
 
-  constructor(props) {
+  protected selectedItems: SelectionKey[];
+
+  constructor(props: SelectionHolderProps) {
     super(props);
-    this.state = {
-      selectedItems: []
-    };
+    this.selectedItems = props.selectedItems ?? [];
   }
 
-  componentDidUpdate(prevProps) {
+  /**
+   * The current selection. May be called during the render of the host.
+   */
+  getSelectedItems(): SelectionKey[] {
+    return this.selectedItems;
+  }
+
+  componentDidUpdate(prevProps: SelectionHolderProps) {
     let selectedItems = this.props.selectedItems;
-    const prevSelectedItems = prevProps.selectedItems;   
+    const prevSelectedItems = prevProps.selectedItems;
     if (selectedItems && !prevSelectedItems || !selectedItems && prevSelectedItems || selectedItems && prevSelectedItems && selectedItems.toString() !== prevSelectedItems.toString()) {
-          selectedItems = this.props.selectedItems ? this.props.selectedItems : [];
-          this.setState({selectedItems: selectedItems});
-          // Notify the host component about selection change
-          if (this.props.selectionChangedHandler) {
-            this.props.selectionChangedHandler(selectedItems);
-          }
+          this.setSelection(this.props.selectedItems ? this.props.selectedItems : []);
     }
   }
 
@@ -56,45 +61,24 @@ export class SelectionHolder extends React.Component<SelectionHolderProps, Selec
    * or when any other user action intended to select items happens
    * (e.g. in gantt: drawing selection rectangle)
    * It adds/removes from selection (in case of multiple selection) or set the selection (in case of single selection)
-   * 
-   * Usually the right click on the host component works just as a left click regarding the selection.  So the host component calls should be the same in both click cases 
+   *
+   * Usually the right click on the host component works just as a left click regarding the selection.  So the host component calls should be the same in both click cases
+   *
+   * @see computeSelection
    */
-  addRemoveItems(itemsKeys: (number | string)[], event: MouseEvent) {
+  addRemoveItems(itemsKeys: SelectionKey[], event: SelectionEvent, options?: ComputeSelectionOptions) {
     if (this.props.selectedItems) {
       return;
     }
-
-    if (event.type == "mousedown" && event.button == 2) {
-      if (itemsKeys.length == 1 && this.state.selectedItems.includes(itemsKeys[0])) {
-        // right click on a selected item => doesn't change the selection
-        return;
-      }
-    }
-
-    let newSelection;
-    if (!(event.ctrlKey || event.shiftKey)) {
-        // Single selection
-        newSelection = [...itemsKeys];
-    } else {
-      // Multiple selection
-      const oldSelection = this.state.selectedItems;
-      newSelection = oldSelection.slice();
-      itemsKeys.forEach(function(itemKey) {
-        const idx = newSelection.indexOf(itemKey);
-        if (idx > -1) {
-          // already in selection => remove it
-          newSelection.splice(idx, 1);
-        } else {
-          // not in selection => add it
-          newSelection.push(itemKey);
-        }
-      });
+    const newSelection = computeSelection(this.selectedItems, itemsKeys, event, options);
+    if (newSelection === this.selectedItems) {
+      return;
     }
     this.setSelection(newSelection);
   }
-  
-  setSelection(itemsKeys: (number | string)[]) {
-    this.setState({ selectedItems: itemsKeys });
+
+  setSelection(itemsKeys: SelectionKey[]) {
+    this.selectedItems = itemsKeys;
 
     // Notify the host component about selection change
     if (this.props.selectionChangedHandler) {

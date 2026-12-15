@@ -2,6 +2,10 @@
     "include": [
         "src"
     ],
+    "exclude": [
+        "src/**/*.test.js",
+        "src/setupTests.js"
+    ],
     "compilerOptions": {
         "outDir": "types",
         "allowJs": true,

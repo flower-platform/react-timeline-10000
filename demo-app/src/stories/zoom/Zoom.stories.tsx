@@ -8,7 +8,8 @@ import { Checkbox, Form, Radio } from 'semantic-ui-react';
 import { createTestids } from '@famiprog-foundation/tests-are-demo';
 
 export default {
-    title: 'Features/Zoom'
+    title: 'Features/Zoom',
+    includeStories: /^[A-Z]/
 };
 
 export const zoomStoriesTestIds = createTestids('ZoomStory', {zoomEnabledCheckbox:''});

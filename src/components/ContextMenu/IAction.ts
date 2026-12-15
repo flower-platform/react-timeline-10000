@@ -60,5 +60,31 @@ export interface IAction {
      * Function that will be called when user will click this menu entry. Will receives as parameter the current selected items
      */
     run?: (param: IActionParamForRun) => void,
-    renderInMenu?: (param: IActionParamForRun) => React.ReactElement
+    renderInMenu?: (param: IActionParamForRun) => React.ReactElement,
+    /**
+     * If `true` => this action is a group (a "composed" action). Clicking it doesn't run anything (`run` is ignored), but
+     * expands/collapses its child actions, which are shown indented below it, in the same menu. Initially collapsed.
+     *
+     * The group doesn't know its children: they point to it, cf. `parentKey`. Hence a group needs a `key`.
+     * The group is hidden if none of its child actions is visible.
+     * `data-testid` of a child action: `ContextMenu_menuItem_<groupKey>_<childKey>`.
+     */
+    composed?: boolean,
+    /**
+     * The `key` of the parent action (i.e. an action w/ `composed`). If missing => top level action.
+     *
+     * This way, an action can be added in a group without modifying the group (e.g. an action contributed by another module
+     * in an "Export" group). An action whose parent is missing or is not `composed` is not shown.
+     */
+    parentKey?: string,
+    /**
+     * Ascending order among the actions w/ the same parent. Default: 0. Actions w/ the same `orderIndex` keep the order
+     * from the list.
+     */
+    orderIndex?: number,
+    /**
+     * Only for a `composed` action. If `true` and only one child is visible => no group is shown, but the child, w/ the label
+     * "<group label> <child label>".
+     */
+    delegateIfSingleChild?: boolean
 }

@@ -1,7 +1,7 @@
 import { TestsAreDemoCheat, createTestids } from '@famiprog-foundation/tests-are-demo';
 import _ from 'lodash';
 import React from 'react';
-import { Menu, Popup, StrictPopupProps } from 'semantic-ui-react';
+import { Icon, Menu, Popup, StrictPopupProps } from 'semantic-ui-react';
 import { IAction, IActionParamForRun } from './IAction';
 
 export type Point = { x: number, y: number };
@@ -55,6 +55,10 @@ export type ContextMenuState = {
   isAdjusted: boolean,
   x: number,
   y: number,
+  /**
+   * Keys (cf. `getKey()`, joined w/ "_" for nested groups) of the groups (i.e. `IAction.composed`) that are expanded.
+   */
+  expandedGroups: string[]
 }
 
 export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuState> {
@@ -66,7 +70,7 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
     this.close = this.close.bind(this);
     this.state = {
       isOpened: props.positionToOpen ? true : false, isAdjusted: false,
-      x: props.positionToOpen?.x ?? 0, y: props.positionToOpen?.y ?? 0
+      x: props.positionToOpen?.x ?? 0, y: props.positionToOpen?.y ?? 0, expandedGroups: []
     }
   }
 
@@ -81,7 +85,8 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
       nextState.x !== this.state.x ||
       nextState.y !== this.state.y ||
       nextState.isOpened !== this.state.isOpened ||
-      nextState.isAdjusted !== this.state.isAdjusted
+      nextState.isAdjusted !== this.state.isAdjusted ||
+      nextState.expandedGroups !== this.state.expandedGroups
     );
   }
 
@@ -93,7 +98,7 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
 
   componentDidUpdate(prevProps: Readonly<ContextMenuProps>, prevState: Readonly<ContextMenuState>, snapshot?: any): void {
     if (this.props.positionToOpen != prevProps.positionToOpen) {
-      this.setState({ isAdjusted: false, isOpened: this.props.positionToOpen ? true : false, x: this.props.positionToOpen?.x ?? 0, y: this.props.positionToOpen?.y ?? 0 }, () => {
+      this.setState({ isAdjusted: false, isOpened: this.props.positionToOpen ? true : false, x: this.props.positionToOpen?.x ?? 0, y: this.props.positionToOpen?.y ?? 0, expandedGroups: [] }, () => {
         this.props.positionToOpen && this.adjustPopup(this.props.positionToOpen.x, this.props.positionToOpen.y)
       });
     }
@@ -148,12 +153,125 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
     } as HTMLElement;
   }
 
-  getVisisbleActions(actions: IAction[]): IAction[] {
-    return actions.filter(action => action.isVisible ? action.isVisible(this.props.paramsForAction) : true);
+  protected getKey(action: IAction): string | undefined {
+    return action.key instanceof Function ? action.key(this.props.paramsForAction) : action.key;
+  }
+
+  protected getLabel(action: IAction): string | undefined {
+    return action.label instanceof Function ? action.label({ ...this.props.paramsForAction }) : action.label;
+  }
+
+  /**
+   * Cf. `ActionHelper.processAndIterateActions()` from flower-platform. The actions are a flat list; a child points to its parent
+   * (cf. `IAction.parentKey`).
+   *
+   * @returns parent key (`undefined` for the top level) => its actions, sorted by `orderIndex`
+   */
+  protected getActionsByParentKey(): Map<string | undefined, IAction[]> {
+    const result = new Map<string | undefined, IAction[]>();
+    // stable sort => the same orderIndex keeps the order from the list
+    _.sortBy(this.props.actions, action => action.orderIndex ?? 0).forEach(action => {
+      const siblings = result.get(action.parentKey);
+      siblings ? siblings.push(action) : result.set(action.parentKey, [action]);
+    });
+    return result;
+  }
+
+  /**
+   * @param ancestors keys of the groups above; protects against cycles (e.g. a group which is its own parent)
+   */
+  protected getVisibleActions(parentKey: string | undefined, actionsByParentKey: Map<string | undefined, IAction[]>, ancestors: string[]): IAction[] {
+    return (actionsByParentKey.get(parentKey) || []).filter(action => {
+      if (action.isVisible && !action.isVisible(this.props.paramsForAction)) {
+        return false;
+      }
+      if (!action.composed) {
+        return true;
+      }
+      const key = this.getKey(action);
+      // a group w/o visible children is useless
+      return key !== undefined && !ancestors.includes(key) && this.getVisibleActions(key, actionsByParentKey, [...ancestors, key]).length > 0;
+    });
+  }
+
+  protected toggleGroup(groupKey: string) {
+    const expandedGroups = this.state.expandedGroups;
+    this.setState({ expandedGroups: expandedGroups.includes(groupKey) ? expandedGroups.filter(k => k !== groupKey) : [...expandedGroups, groupKey] });
+  }
+
+  /**
+   * @param parentKey `undefined` for the top level actions; the key of the group (i.e. `IAction.key`) otherwise.
+   * @param keyPrefix "" for the top level actions; "<groupKey>_" for the children of a group (nested groups => the keys of all ancestors).
+   * @param level 0 for the top level actions; used for the indentation.
+   */
+  protected renderActions(parentKey: string | undefined, actionsByParentKey: Map<string | undefined, IAction[]>, ancestors: string[], keyPrefix: string, level: number): React.ReactNode[] {
+    return _.flatMap(this.getVisibleActions(parentKey, actionsByParentKey, ancestors),
+      (action, index) => this.renderAction(action, index, actionsByParentKey, ancestors, keyPrefix, level));
+  }
+
+  /**
+   * @param index of the action among its visible siblings; used as key if the action has no key.
+   * @param labelPrefix not empty when a group w/ `delegateIfSingleChild` is replaced by its single visible child.
+   */
+  protected renderAction(action: IAction, index: number, actionsByParentKey: Map<string | undefined, IAction[]>, ancestors: string[],
+    keyPrefix: string, level: number, labelPrefix: string = ""): React.ReactNode[] {
+    const ownKey = this.getKey(action);
+    const key = keyPrefix + (ownKey || index);
+    const label = labelPrefix + (this.getLabel(action) ?? "");
+    // 1.14285714em = the default left padding of a semantic menu item
+    const style = level > 0 ? { paddingLeft: 'calc(1.14285714em + ' + (1.5 * level) + 'em)' } : undefined;
+
+    if (action.composed) {
+      // visible => has key (cf. getVisibleActions())
+      const childAncestors = [...ancestors, ownKey!];
+      if (action.delegateIfSingleChild) {
+        const visibleChildren = this.getVisibleActions(ownKey, actionsByParentKey, childAncestors);
+        if (visibleChildren.length === 1) {
+          return this.renderAction(visibleChildren[0], 0, actionsByParentKey, childAncestors, key + "_", level, label + " ");
+        }
+      }
+      const expanded = this.state.expandedGroups.includes(key);
+      const result: React.ReactNode[] = [<Menu.Item
+        data-testid={testids.menuItem + "_" + key}
+        key={key}
+        className="rct9k-context-menu-group"
+        style={style}
+        icon={action.icon}
+        disabled={action.isDisabled ? action.isDisabled(this.props.paramsForAction) : false}
+        content={<span>
+          {label}
+          <Icon name={expanded ? 'caret down' : 'caret right'} style={{ marginLeft: '0.5em' }} />
+        </span>}
+        onClick={() => this.toggleGroup(key)}>
+      </Menu.Item>];
+      if (expanded) {
+        result.push(...this.renderActions(ownKey, actionsByParentKey, childAncestors, key + "_", level + 1));
+      }
+      return result;
+    } else if (!action.renderInMenu) {
+      return [<Menu.Item
+        data-testid={testids.menuItem + "_" + key}
+        key={key}
+        style={style}
+        icon={action.icon}
+        disabled={action.isDisabled ? action.isDisabled(this.props.paramsForAction) : false}
+        content={label}
+        onClick={(event) => {
+          let params: IActionParamForRun = { ...this.props.paramsForAction, closeContextMenu: this.close, eventPoint: { x: event.clientX, y: event.clientY } }
+          action.run && action.run(params);
+          if (!params.dontCloseContextMenuAfterRunAutomatically) {
+            this.close();
+          }
+        }}>
+      </Menu.Item>];
+    } else {
+      return [React.cloneElement(action.renderInMenu({ ...this.props.paramsForAction, closeContextMenu: this.close }), { key, "data-testid": testids.menuItem + "_" + key })];
+    }
   }
 
   render() {
-    const visibleActions = this.getVisisbleActions(this.props.actions);
+    const actionsByParentKey = this.getActionsByParentKey();
+    const visibleActions = this.getVisibleActions(undefined, actionsByParentKey, []);
     return <>
       <TestsAreDemoCheat objectToPublish={this} />
       <Popup id={this.id} className={this.props.className} basic wide='very' data-testid={testids.popup} context={this.getPopupContext()}
@@ -165,27 +283,7 @@ export class ContextMenu extends React.Component<ContextMenuProps, ContextMenuSt
         }} open={(this.state.isOpened && visibleActions.length > 0)}>
         {this.props.preRenderContent?.()}
         <Menu className="rct9k-context-menu" secondary vertical >
-          {visibleActions.map((action: IAction) => {
-            const key = (action.key instanceof Function ? action.key(this.props.paramsForAction) : action.key) || visibleActions.indexOf(action);
-            return (!action.renderInMenu ?
-              <Menu.Item
-                data-testid={testids.menuItem + "_" + key}
-                key={key}
-                icon={action.icon}
-                disabled={action.isDisabled ? action.isDisabled(this.props.paramsForAction) : false}
-                content={action.label instanceof Function ? action.label({ ...this.props.paramsForAction }) : action.label}
-                onClick={(event) => {
-                  let params: IActionParamForRun = { ...this.props.paramsForAction, closeContextMenu: this.close, eventPoint: { x: event.clientX, y: event.clientY } }
-                  action.run && action.run(params);
-                  if (!params.dontCloseContextMenuAfterRunAutomatically) {
-                    this.close();
-                  }
-                }}>
-              </Menu.Item>
-              : React.cloneElement(action.renderInMenu({ ...this.props.paramsForAction, closeContextMenu: this.close }), { key, "data-testid": testids.menuItem + "_" + key })
-            );
-          })
-          }
+          {this.renderActions(undefined, actionsByParentKey, [], "", 0)}
         </Menu>
       </Popup>
     </>

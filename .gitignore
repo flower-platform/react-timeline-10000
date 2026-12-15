@@ -25,3 +25,6 @@ node_modules/
 /.idea
 # Storybook 
 storybook-static/
+
+# Local tarballs, cf. script local-pack
+dist-local/

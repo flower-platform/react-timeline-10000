@@ -1593,7 +1593,7 @@ export default class Timeline extends React.Component {
           let selections = [];
           const animatedItems =
             this.props.onInteraction &&
-            this.props.onInteraction(Timeline.changeTypes.dragStart, null, this._selectionHolder.state.selectedItems);
+            this.props.onInteraction(Timeline.changeTypes.dragStart, null, this._selectionHolder.getSelectedItems());
 
           _.forEach(animatedItems, id => {
             let domItem = this._gridDomNode.querySelector("span[data-item-index='" + id + "'");
@@ -1728,7 +1728,7 @@ export default class Timeline extends React.Component {
         .on('resizestart', e => {
           const selected =
             this.props.onInteraction &&
-            this.props.onInteraction(Timeline.changeTypes.resizeStart, null, this._selectionHolder.state.selectedItems);
+            this.props.onInteraction(Timeline.changeTypes.resizeStart, null, this._selectionHolder.getSelectedItems());
           _.forEach(selected, id => {
             let domItem = this._gridDomNode.querySelector("span[data-item-index='" + id + "'");
             if (domItem) {
@@ -2031,7 +2031,7 @@ export default class Timeline extends React.Component {
             width,
             this.props.itemHeight,
             this.props.itemRenderer,
-            canSelect ? this._selectionHolder.state.selectedItems : [],
+            canSelect ? this._selectionHolder.getSelectedItems() : [],
             this.props.itemRendererDefaultProps,
             this.getStartFromItem,
             this.getEndFromItem,
@@ -2403,7 +2403,7 @@ export default class Timeline extends React.Component {
    */
   renderContextMenu() {
     const actionParam = {
-      selection: this._selectionHolder ? this._selectionHolder.state.selectedItems : [],
+      selection: this._selectionHolder ? this._selectionHolder.getSelectedItems() : [],
       row: this.state.openedContextMenuRow,
       time: this.state.openedContextMenuTime
     };

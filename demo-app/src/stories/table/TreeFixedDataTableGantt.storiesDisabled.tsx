@@ -1,4 +1,5 @@
 // TODO RM41475
+// Renamed from *.stories.tsx: a file w/o default export breaks the whole Storybook index (HTTP 500 on index.json)
 // Disabled because it uses foundation; and foundation uses this; so circular dep
 // In the past this was done via referencing foundation "as source"; which is not CI/CD friendly
 // Besides, at some point we decided to stop using Storybook; and this is storybook only, so at
