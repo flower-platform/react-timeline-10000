@@ -18,6 +18,7 @@ import { BackgroundLayersTestsAreDemo } from './testsAreDemo/BackgroundLayersTes
 import { DisplayItemOnSeparateRowIfOverlapTestsAreDemo } from './testsAreDemo/DisplayItemOnSeparateRowIfOverlapTestsAreDemo';
 import { ZoomTestsAreDemo } from './testsAreDemo/ZoomTestsAreDemo';
 import { NowMarkerTestsAreDemo } from './testsAreDemo/NowMarkerTestsAreDemo';
+import { CM_ContextMenuTestsAreDemo } from './testsAreDemo/CM_ContextMenuTestsAreDemo';
 
 ReactDOM.render(
   <TestsAreDemoAppWrapper
@@ -33,7 +34,8 @@ ReactDOM.render(
         BackgroundLayersTestsAreDemo,
         NowMarkerTestsAreDemo,
         DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
-        ZoomTestsAreDemo
+        ZoomTestsAreDemo,
+        CM_ContextMenuTestsAreDemo
       );
     }}
   />,

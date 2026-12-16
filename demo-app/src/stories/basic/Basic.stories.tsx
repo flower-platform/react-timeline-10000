@@ -1,7 +1,6 @@
 import React from 'react';
 import { Timeline, Group, Item } from '@famiprog-foundation/react-gantt';
 
-import { timelineScenarios } from '../TimelineScenarios';
 import { d, someHumanResources, someTasks } from '../sampleData';
 import { ComponentStory } from '@storybook/react';
 import { Table, Column, DataCell } from 'fixed-data-table-2';
@@ -47,14 +46,6 @@ export const Main = () => {
   );
 };
 
-Main.parameters = {
-  scenarios: [
-    timelineScenarios.rendererForGroups,
-    timelineScenarios.rendererForItems,
-    timelineScenarios.whenMouseMovesThenRedBar
-  ]
-};
-
 export const AlternativeRowColoring: ComponentStory<typeof Timeline> = () => {
 
   return (
@@ -92,14 +83,6 @@ export const AlternativeRowColoring: ComponentStory<typeof Timeline> = () => {
   );
 };
 
-AlternativeRowColoring.parameters = {
-  scenarios: [
-    timelineScenarios.propertyRowClassName,
-    timelineScenarios.propertyRowEvenClassName,
-    timelineScenarios.propertyRowOddClassName
-  ]
-};
-
 export const HorizontalScroll = () => {
 const tasks: Item[] = [
     ...someTasks, // Tasks that are outside the display interval  
@@ -129,11 +112,4 @@ const tasks: Item[] = [
       </div>
     </>
   );
-};
-
-HorizontalScroll.parameters = {
-  scenarios: [
-    timelineScenarios.propertyMinDate,
-    timelineScenarios.propertyMaxDate
-  ]
 };

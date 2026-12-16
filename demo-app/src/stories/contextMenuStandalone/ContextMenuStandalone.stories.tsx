@@ -3,7 +3,6 @@ import { Alert } from 'antd';
 import { IAction } from '@famiprog-foundation/react-gantt';
 import { useState } from 'react';
 import { Button } from 'semantic-ui-react';
-import { contextMenuStandaloneScenarios } from './ContextMenuStandaloneScenarios';
 import { SimpleListItem, SimpleListWithContextMenu } from './SimpleListWithContextMenu';
 import './SimpleListWithContextMenu.css';
 
@@ -137,8 +136,4 @@ export const SimpleList = () => {
             selectedItems={isSelectionForced ? [1, 2] : undefined}
             onSelectionChange={setSelectedItems} />
     </>;
-};
-
-SimpleList.parameters = {
-    scenarios: Object.values(contextMenuStandaloneScenarios)
 };

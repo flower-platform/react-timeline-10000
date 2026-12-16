@@ -2,8 +2,6 @@ import {Alert} from 'antd';
 import React from 'react';
 import { Timeline, Item, ItemRenderer } from '@famiprog-foundation/react-gantt';
 import {d, someHumanResources, someTasks} from '../sampleData';
-import {itemRendererScenarios} from './ItemRendererScenarios';
-import {timelineScenarios} from '../TimelineScenarios';
 import { ComponentStory } from '@storybook/react';
 import { Table, Column, DataCell} from 'fixed-data-table-2';
 
@@ -77,20 +75,6 @@ export const Main = () => {
   );
 };
 
-Main.parameters = {
-  scenarios: [
-    itemRendererScenarios.title,
-    itemRendererScenarios.tooltip,
-    itemRendererScenarios.glowOnHover,
-    itemRendererScenarios.color,
-    itemRendererScenarios.gradientBrightness,
-    itemRendererScenarios.gradientStop,
-    itemRendererScenarios.gradientReverseDirection,
-    itemRendererScenarios.className,
-    itemRendererScenarios.style
-  ]
-};
-
 export const DefaultPropsForItemRenderer = () => {
   return (
     <>
@@ -120,10 +104,6 @@ export const DefaultPropsForItemRenderer = () => {
       />
     </>
   );
-};
-
-DefaultPropsForItemRenderer.parameters = {
-  scenarios: [timelineScenarios.propertyItemRendererDefaultProps]
 };
 
 type CustomTask = Item & {
@@ -233,8 +213,4 @@ export const CustomItemRenderer = () => {
       />
     </>
   );
-};
-
-CustomItemRenderer.parameters = {
-  scenarios: [timelineScenarios.propertyItemRenderer]
 };

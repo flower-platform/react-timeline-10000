@@ -4,6 +4,8 @@
         "src"
     ],
     "compilerOptions": {
+        // explicit, because TS >= 6 defaults it to this dir; but we also compile ../src (cf. "paths" and src/featurebookTs)
+        "rootDir": "..",
         "paths": {
             // duplicated in vite.config.js
             "@famiprog-foundation/react-gantt": ["../src"],

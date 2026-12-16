@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { timelineScenarios } from '../TimelineScenarios';
 import { d, someHumanResources, someTasks } from '../sampleData';
 import { Table, Column, DataCell } from 'fixed-data-table-2';
 import Timeline from '../../../../src/timeline';
@@ -62,10 +61,4 @@ export const Main = () => {
             </SplitPane>
         </>
     );
-};
-
-Main.parameters = {
-    scenarios: [
-        timelineScenarios.propertyShowZoomShortcuts,
-    ]
 };

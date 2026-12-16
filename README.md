@@ -1,6 +1,12 @@
 # React Timeline 10000 (forked by the Flower Platform team)
 
-## About `demo-app` (available at: https://flower-platform.github.io/react-timeline-10000/)
+## Interesting links
+
+* [Demo](https://flower-platform.github.io/react-timeline-10000/)
+* [Storybook (doc, more demos)](https://flower-platform.github.io/react-timeline-10000/storybook)
+* [Featurebook](featurebook/FEATUREBOOK.md)
+
+## About `demo-app`
 
 Previously, there was a single project containing the lib + demo app. Now, the demo, scenarios, tests are demo: exist in the `demo-app` subproject. 
 

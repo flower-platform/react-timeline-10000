@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Segment } from "semantic-ui-react";
 import { d, someHumanResources, someTasks } from "../sampleData";
 import { CustomTimeline } from "./CustomTimeline";
-import { customTimelineScenarios } from "./CustomTimelineScenarios";
 import { ItemRenderer } from '@famiprog-foundation/react-gantt';
 import { Table, Column, DataCell} from 'fixed-data-table-2';
 
@@ -32,8 +31,4 @@ export const CustomMenuButtonRenderer = () => {
     toolbarDomElement={divRef.current} itemRenderer={ItemRenderer}/>
   </>);
 
-};
-
-CustomMenuButtonRenderer.parameters = {
-  scenarios: Object.keys(customTimelineScenarios).map(key => customTimelineScenarios[key])
 };

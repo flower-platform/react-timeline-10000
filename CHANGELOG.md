@@ -1,8 +1,12 @@
 ## Unreleased
 
-* ContextMenu: groups of actions (`IAction.composed`), modeled after flower-platform: the actions are a flat list, a child points to its group via `IAction.parentKey` (so the group doesn't know its children); `IAction.orderIndex`, `IAction.delegateIfSingleChild`. Click on the group => expands/collapses its children, in the same menu
-
-* `computeSelection()`: the selection logic, usable w/o `SelectionHolder` (cf. story "Context Menu Standalone")
+* [Featurebook (CM/ATT)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_ATT_attach_to_user_component`
+* [Featurebook (CM/MS)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_MS_multiple_selection`
+* [Featurebook (CM/CA)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_CA_composed_actions`
+* [Featurebook (MISC/SB)](src/featurebookTs/MISC_MiscFeaturesTad.ts) `MISC_MiscFeaturesTad`/ `feature_SB_storybook`
+* [Featurebook (MISC/ILL)](src/featurebookTs/MISC_MiscFeaturesTad.ts) `MISC_MiscFeaturesTad`/ `feature_ILL_instead_of_link_lib`
+* Fixed: on Firefox, the horizontal scrollbar was semi-hidden/ugly
+* Removed the "scenarios": WHEN ..., THEN ... from Storybook. Featurebook is now the norm. On commit: it is regenerated
 
 ## v2.18.0
 

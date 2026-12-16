@@ -1,5 +1,4 @@
 import "semantic-ui-css/semantic.min.css";
-import { Label, Segment } from "semantic-ui-react";
 
 import '../src/stories/storybook.css';
 import '../../src/style.css';
@@ -34,14 +33,8 @@ export const parameters = {
 
 export const decorators = [
   (Story, context) => <>
-    {context.parameters.scenarios && <ScenariosList scenarios={context.parameters.scenarios} />}
     <div className="demo">
       <Story />
     </div>
   </>
 ];
-
-const ScenariosList = (props) => <Segment>
-  Illustrated scenarios: &nbsp;
-  {props.scenarios.map((scenario, i) => <Label key={i} color="blue">{scenario}</Label>)}
-</Segment>
