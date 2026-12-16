@@ -5,6 +5,7 @@
 * [Demo](https://flower-platform.github.io/react-timeline-10000/)
 * [Storybook (doc, more demos)](https://flower-platform.github.io/react-timeline-10000/storybook)
 * [Featurebook](featurebook/FEATUREBOOK.md)
+* [Changelog](CHANGELOG.md)
 
 ## About `demo-app`
 
