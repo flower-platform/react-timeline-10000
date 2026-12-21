@@ -36,7 +36,7 @@ ReactDOM.render(
         NowMarkerTestsAreDemo,
         DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
         ZoomTestsAreDemo,
-        TimeBarTad
+        TimeBarTad,
         CM_ContextMenuTestsAreDemo
       );
     }}
