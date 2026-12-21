@@ -10,7 +10,7 @@
     "preview": "vite preview",
     "docs": "typedoc && mv docs/index.html docs/index-docs.html",
     "storybook": "yarn docs && storybook dev -p 6006",
-    "storybook-build": "yarn docs && cross-env NODE_OPTIONS=--max-old-space-size=3096 storybook build",
+    "storybook-build": "yarn docs && cross-env NODE_OPTIONS=--max-old-space-size=8192 storybook build",
     "storybook-move": "rm -r ../../flower-platform.github.io/foundation-react-gantt; mv storybook-static ../../flower-platform.github.io/foundation-react-gantt",
     "storybook-build-move": "yarn storybook-build && yarn storybook-move",
     "tad-puppeteer-3000": "node ../node_modules/@famiprog-foundation/tests-are-demo/src/node/tad-puppeteer.mjs \"http://localhost:3000/?TestsAreDemo&puppeteer\"",

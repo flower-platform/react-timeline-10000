@@ -2,7 +2,7 @@ import { Scenario, render, tad } from "@famiprog-foundation/tests-are-demo";
 import { assert } from "chai";
 import { Table } from "fixed-data-table-2";
 import { ProvidingCustomTable } from "../stories/table/Table.stories";
-import { DEMO_TABLE_WIDTH, tableTestIds } from "../stories/table/TableScenarios";
+import { DEMO_TABLE_WIDTH, tableTestIds } from "../stories/table/TableConstants";
 import { timelineTestids as testids } from "../../../src/timeline";
 
 export class TableTestsAreDemo {

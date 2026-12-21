@@ -1,13 +1,15 @@
 {
   "name": "@crispico/react-timeline-10000",
-  "version": "v2.18.0",
+  "version": "v2.19.0",
   "description": "Performance focused timeline for react",
   "private": false,
   "types": "./types/index.d.ts",
   "scripts": {
-    "lib-build": "yarn tsc && babel src --out-dir lib -x '.js,.jsx,.mdx,.html,.tsx,.ts' --ignore **/demo.js,**/demo_index.js,**/demo.html,**/demo/,**/setupTests.js,**/*/*.test.js,**/stories/,**/testsAreDemo --copy-files --source-maps inline --no-copy-ignored",
+    "generate-featurebook-ts": "generate-featurebook-ts src/featurebookTs/rootTad.ts",
+    "lib-build": "rm -rf lib types && yarn tsc && babel src --out-dir lib -x '.js,.jsx,.mdx,.html,.tsx,.ts' --ignore **/demo.js,**/demo_index.js,**/demo.html,**/demo/,**/setupTests.js,**/*/*.test.js,**/stories/,**/testsAreDemo,**/featurebookTs --copy-files --source-maps inline --no-copy-ignored",
+    "local-pack": "yarn lib-build && mkdir -p dist-local && yarn pack --filename dist-local/crispico-react-timeline-10000-$npm_package_version.tgz && echo && echo \"Put in your app's package.json:\" && echo \"\\\"$npm_package_name\\\": \\\"file:$PWD/dist-local/crispico-react-timeline-10000-$npm_package_version.tgz\\\",\"",
+    "prepare": "husky",
     "pretty": "prettier --write --tab-width 4 \"src/**/*.js\"",
-    "precommit": "lint-staged",
     "tsc": "tsc && cp src/types.d.ts types/types.d.ts"
   },
   "lint-staged": {
@@ -38,6 +40,7 @@
     "@babel/preset-env": "^7.23.2",
     "@babel/preset-react": "^7.22.15",
     "@babel/preset-typescript": "^7.23.2",
+    "@famiprog-foundation/featurebook": "^0.5.0",
     "@types/lodash": "^4.17.20",
     "babel-loader": "^8.2.5",
     "chai": "^4.1.2",
@@ -51,7 +54,7 @@
     "eslint-plugin-import": "^2.12.0",
     "eslint-plugin-prettier": "^2.6.0",
     "eslint-plugin-react": "^7.10.0",
-    "husky": "^0.14.3",
+    "husky": "^9.1.7",
     "ignore-styles": "^5.0.1",
     "jsdom": "^16.5.0",
     "lint-staged": "8.2.1",

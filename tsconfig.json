@@ -2,6 +2,12 @@
     "include": [
         "src"
     ],
+    "exclude": [
+        "src/**/*.test.js",
+        "src/setupTests.js",
+        // has its own tsconfig; imports (types) from demo-app => would change the layout of "types"
+        "src/featurebookTs"
+    ],
     "compilerOptions": {
         "outDir": "types",
         "allowJs": true,

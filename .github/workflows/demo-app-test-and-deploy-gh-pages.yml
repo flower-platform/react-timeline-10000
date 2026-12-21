@@ -43,6 +43,15 @@ jobs:
           VITE_BASE_URL: /react-timeline-10000/
         run: yarn build
 
+      # Storybook is published in a subdir of the sample app: /react-timeline-10000/storybook/.
+      # No VITE_BASE_URL here: storybook emits relative asset URLs ('./...'), so it works from any subpath.
+      - name: Build storybook and add it to the Pages artifact
+        working-directory: demo-app
+        run: |
+          yarn storybook-build
+          rm -rf dist/storybook
+          mv storybook-static dist/storybook
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

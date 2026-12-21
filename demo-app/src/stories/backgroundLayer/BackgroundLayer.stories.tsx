@@ -1,7 +1,6 @@
 import React from 'react';
 import { Timeline, BackgroundLayer, HighlightedInterval, Marker, Item } from '@famiprog-foundation/react-gantt';
 import { startOfCurrentMonth, endOfCurrentMonth, dateAndHourOfCurrentMonth, manyHumanResources, dateAndHourOfMonth, d } from '../sampleData';
-import { backgroundLayerScenarios } from './BackgroundLayerScenarios';
 import { Table, Column, DataCell} from 'fixed-data-table-2';
 import moment from 'moment';
 
@@ -45,16 +44,6 @@ export const Main = () => {
   );
 };
 
-Main.parameters = {
-  scenarios: [
-    backgroundLayerScenarios.verticalGrid,
-    backgroundLayerScenarios.nowMarker,
-    backgroundLayerScenarios.highlightWeekends,
-    backgroundLayerScenarios.markers,
-    backgroundLayerScenarios.highlightedIntervals
-  ]
-}
-
 export const CustomClassNamesAndStyles = () => {
   return (
     <Timeline startDate={startOfCurrentMonth()}
@@ -82,13 +71,3 @@ export const CustomClassNamesAndStyles = () => {
     />
   );
 };
-
-CustomClassNamesAndStyles.parameters = {
-  scenarios: [
-    backgroundLayerScenarios.verticalGridClassName,
-    backgroundLayerScenarios.nowMarkerClassName,
-    backgroundLayerScenarios.highlightWeekendsClassName,
-    backgroundLayerScenarios.classNameForMarker,
-    backgroundLayerScenarios.highlightedIntervalClassName
-  ]
-}

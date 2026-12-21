@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { timelineScenarios } from '../TimelineScenarios';
 import { d, someHumanResources, someTasks } from '../sampleData';
 import { Table, Column, DataCell } from 'fixed-data-table-2';
 import Timeline from '../../../../src/timeline';
@@ -8,7 +7,8 @@ import { Checkbox, Form, Radio } from 'semantic-ui-react';
 import { createTestids } from '@famiprog-foundation/tests-are-demo';
 
 export default {
-    title: 'Features/Zoom'
+    title: 'Features/Zoom',
+    includeStories: /^[A-Z]/
 };
 
 export const zoomStoriesTestIds = createTestids('ZoomStory', {zoomEnabledCheckbox:''});
@@ -61,10 +61,4 @@ export const Main = () => {
             </SplitPane>
         </>
     );
-};
-
-Main.parameters = {
-    scenarios: [
-        timelineScenarios.propertyShowZoomShortcuts,
-    ]
 };

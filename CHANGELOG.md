@@ -2,6 +2,16 @@
 
 * [TimeBar with intermediate steps for intervals: new prop `timeBarProps` (`TimeUnit` classes, e.g. `HourTimeUnit`, `ALL_TIME_UNITS`)](https://github.com/flower-platform/react-timeline-10000/pull/85)
 
+## v2.19.0
+
+* [Featurebook (CM/ATT)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_ATT_attach_to_user_component`
+* [Featurebook (CM/MS)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_MS_multiple_selection`
+* [Featurebook (CM/CA)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_CA_composed_actions`
+* [Featurebook (MISC/SB)](src/featurebookTs/MISC_MiscFeaturesTad.ts) `MISC_MiscFeaturesTad`/ `feature_SB_storybook`
+* [Featurebook (MISC/ILL)](src/featurebookTs/MISC_MiscFeaturesTad.ts) `MISC_MiscFeaturesTad`/ `feature_ILL_instead_of_link_lib`
+* Fixed: on Firefox, the horizontal scrollbar was semi-hidden/ugly
+* Removed the "scenarios": WHEN ..., THEN ... from Storybook. Featurebook is now the norm. On commit: it is regenerated
+
 ## v2.18.0
 
 * [ContextMenu: new `IAction.key`, used in the `data-testid` of the menu entry instead of its index](https://github.com/flower-platform/react-timeline-10000/pull/109)

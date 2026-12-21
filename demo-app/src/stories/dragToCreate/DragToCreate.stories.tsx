@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Timeline, DragToCreateParam, Item } from '@famiprog-foundation/react-gantt';
 import { d, someHumanResources, someTasks } from '../sampleData';
-import { dragToCreateScenarios } from './DragToCreateScenarios';
 import { Form, Radio } from 'semantic-ui-react';
 import { createTestids } from '@famiprog-foundation/tests-are-demo';
 import { Table, Column, DataCell} from 'fixed-data-table-2';
@@ -64,8 +63,4 @@ export const Main = () => {
                     }
                 }} />
         </>
-};
-
-Main.parameters = {
-    scenarios: Object.keys(dragToCreateScenarios).map(key => dragToCreateScenarios[key])
 };

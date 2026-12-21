@@ -1,5 +1,8 @@
 import { IAction, IActionParam, IActionParamForRun, IOnContextMenuShowParam } from "./components/ContextMenu/IAction"
 
+// Re-exported, so that a host (other than the gantt) that integrates the context menu can import them from the lib root
+export type { IAction, IActionParam, IActionParamForRun, IOnContextMenuShowParam };
+
 export type Group = {
     id: number,
     title?: string

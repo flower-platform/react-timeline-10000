@@ -1,0 +1,52 @@
+import { Meta } from '@storybook/addon-docs';
+import { encodeApiDocURIForSubpath } from '../StorybookUtils';
+
+<Meta title="Features/Context Menu Standalone/Doc" />
+
+## Context Menu (and Selection) in your own component
+
+The context menu and the selection used by the gantt are not tied to it. They can be integrated in any component that displays
+items: a list, a table, a tree, etc. The story **Simple List** shows a minimal host component, `SimpleListWithContextMenu.tsx`,
+meant to be read as a guide (its steps are marked w/ `STEP n` in the source).
+
+The selection is kept by the host, in its own state (React state, Redux, etc.). The lib provides only the logic that computes it.
+Everything is imported from the lib root:
+
+```tsx
+import { computeSelection, ContextMenu, IAction, IActionParam, SelectionKey } from '@famiprog-foundation/react-gantt';
+```
+
+### The building blocks
+
+* <code><a href={encodeApiDocURIForSubpath("functions/computeSelection.html")}>computeSelection(current, clickedKeys, event, options)</a></code>:
+  a pure function that returns the new selection (or `current` itself, if nothing changes). It handles:
+  simple click (select only this), CTRL (or CMD) + click (add/remove), click outside, i.e. `clickedKeys = []` (clear) and right click on an
+  already selected item (keep the selection, so that the menu acts on all selected items). Options:
+  * `multiple: false`: at most one item is selected;
+  * `orderedKeys`: the keys in display order. If given, SHIFT + click selects a range (CTRL + SHIFT + click adds a range). If not, SHIFT works like CTRL
+    (cf. the gantt, where items don't have a natural order).
+* <code><a href={encodeApiDocURIForSubpath("classes/ContextMenu.html")}>ContextMenu</a></code>: the popup menu. It receives the `actions`, the
+  `paramsForAction` (at least `selection`) and the `positionToOpen`.
+* <code><a href={encodeApiDocURIForSubpath("interfaces/IAction.html")}>IAction</a></code>: the descriptor of a menu entry (`icon`, `label`,
+  `isVisible`, `isDisabled`, `run`, `renderInMenu`). Each function receives the current selection, so an action decides itself
+  if it works on 0, 1 or several items.
+
+N.B. The gantt uses `SelectionHolder`, a non visual component that wraps `computeSelection()` and holds the selection. It's a legacy
+design element; new hosts should use `computeSelection()` directly.
+
+### Integration steps
+
+1. Keep the selection (the keys of the selected items) in the state of the host.
+2. On `mousedown` on an item (left **and** right button): `newSelection = computeSelection(selection, [itemKey], event, { orderedKeys })`;
+   on the empty area, the same w/ `[]`. If `newSelection !== selection`, store it.
+3. On `contextmenu`: `preventDefault()` (to hide the browser's menu) and remember the mouse position. The `mousedown` comes before,
+   so the selection is already updated.
+4. While a position is remembered, render a `ContextMenu` w/ the actions and `{ selection }`. Forget the position in `onClose`.
+5. When the items change (deleted, reloaded, etc.), remove from the selection the keys that don't exist any more.
+   The selection holds only keys, not items.
+
+### Pitfall: where to render the `ContextMenu`
+
+`ContextMenu` uses a `Popup`, i.e. a React portal; and React events bubble through portals to the React parents. So **don't render it
+inside the element that handles `mousedown`** for the selection: a click on a menu entry would clear the selection before the action runs.
+Render it as a sibling.

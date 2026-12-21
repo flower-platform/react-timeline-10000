@@ -1,0 +1,15 @@
+// Not part of the lib build (cf. ../../tsconfig.json). Exists for the IDE: the TAD files import (types) from demo-app, for CTRL + click navigation.
+{
+  "extends": "../../tsconfig.json",
+  "include": ["."],
+  "exclude": [],
+  "compilerOptions": {
+    "noEmit": true,
+    // explicit, because TS >= 6 defaults it to this dir; but we also import from demo-app
+    "rootDir": "../..",
+    "paths": {
+      // cf. demo-app/tsconfig.json
+      "@famiprog-foundation/react-gantt": [".."]
+    }
+  }
+}

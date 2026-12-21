@@ -88,6 +88,13 @@
   width: 100%;
   /* This adds a spacing between the content that is scrolled and the scrollbar */
   padding-top: 2px;
+  /*
+    = SCROLLBAR_SIZE (Scrollbar.tsx), i.e. the space reserved by Timeline below the grid.
+    Needed for overlay scrollbars (e.g. Firefox on Linux/GTK or Windows 11): they don't add their own height,
+    hence w/o this, the div would be 3px high (padding + inner div) and the scrollbar would be drawn squeezed/barely visible.
+  */
+  box-sizing: border-box;
+  height: 16px;
 }
 
 /* 

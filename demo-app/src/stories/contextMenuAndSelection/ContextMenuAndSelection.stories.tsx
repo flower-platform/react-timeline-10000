@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Button, Checkbox, Icon, Menu, Modal } from 'semantic-ui-react';
 import { Timeline, IGanttAction, IGanttOnContextMenuShowParam, Item } from '@famiprog-foundation/react-gantt';
 import { d, someHumanResources, someTasks } from '../sampleData';
-import { contextMenuScenarios, selectionScenarios } from './ContextMenuAndSelectionScenarios';
 import { Table, Column, DataCell } from 'fixed-data-table-2';
 
 export default {
@@ -105,12 +104,6 @@ export const ContextMenu = () => {
             </>);
 };
 
-ContextMenu.parameters = {
-    scenarios: [
-        ...Object.keys(contextMenuScenarios).map(key => contextMenuScenarios[key])
-    ]
-};
-
 export const selectionStoryTestIds = createTestids('SelectionStory', {
     selectedItemsSpan: '',
     allowSelectionRectangleFromItemsCheckbox: ''
@@ -154,12 +147,6 @@ export const Selection = () => {
       </>
     );
   };
-
-  Selection.parameters = {
-    scenarios: [
-        ...Object.keys(selectionScenarios).map(key => selectionScenarios[key])
-    ]
-};
 
 export const SelectionInModal = () => {
     return (<Modal style={{ width: '70%', height: '70%' }} open={true} content={<Selection />} />);

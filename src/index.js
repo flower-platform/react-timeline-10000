@@ -25,6 +25,10 @@ export {Scrollbar, Direction} from './components/Scrollbar';
 export {ContextMenu} from './components/ContextMenu/ContextMenu';
 export * from './components/timebar/TimeBar';
 
+// selection (+ context menu) for any host component (gantt, table, list, etc.)
+export {SelectionHolder} from './utils/SelectionHolder';
+export * from './utils/selectionUtils';
+
 // consts
 export {timebarFormat} from './consts/timebarConsts';
 

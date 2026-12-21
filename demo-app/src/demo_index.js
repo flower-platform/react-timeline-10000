@@ -19,6 +19,7 @@ import { DisplayItemOnSeparateRowIfOverlapTestsAreDemo } from './testsAreDemo/Di
 import { ZoomTestsAreDemo } from './testsAreDemo/ZoomTestsAreDemo';
 import { NowMarkerTestsAreDemo } from './testsAreDemo/NowMarkerTestsAreDemo';
 import { TimeBarTad } from './testsAreDemo/TimeBarTad';
+import { CM_ContextMenuTestsAreDemo } from './testsAreDemo/CM_ContextMenuTestsAreDemo';
 
 ReactDOM.render(
   <TestsAreDemoAppWrapper
@@ -36,6 +37,7 @@ ReactDOM.render(
         DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
         ZoomTestsAreDemo,
         TimeBarTad
+        CM_ContextMenuTestsAreDemo
       );
     }}
   />,

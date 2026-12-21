@@ -3,9 +3,9 @@ import { Fragment, useState } from "react";
 import { Checkbox, Icon } from "semantic-ui-react";
 import { Timeline } from '@famiprog-foundation/react-gantt';
 import { d, manyHumanResources, someTasks } from "../sampleData";
+import { DEMO_TABLE_WIDTH, tableTestIds } from "./TableConstants";
 
 import { Column, DataCell, Table } from "fixed-data-table-2";
-import { DEMO_TABLE_WIDTH, tableScenarios, tableTestIds } from "./TableScenarios";
 import { Alert } from "antd";
 export default {
     title: 'Features/Table',
@@ -19,10 +19,6 @@ export const GanttWithoutTable: ComponentStory<typeof Timeline> = () => {
             <Timeline startDate={d('2018-09-20')} endDate={d('2018-09-21')} groups={manyHumanResources} items={someTasks}/>
         </Fragment>
     );
-}
-
-GanttWithoutTable.parameters = {
-    scenarios: [tableScenarios.propertyTable]
 }
 
 var emphasizeStyle = { color: 'red' };
@@ -79,8 +75,4 @@ export const ProvidingCustomTable: ComponentStory<typeof Timeline> = () => {
             />
         </Fragment>
     );
-}
-
-ProvidingCustomTable.parameters = {
-    scenarios: [...Object.keys(tableScenarios).map(key => tableScenarios[key])]
 }
