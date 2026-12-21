@@ -1,5 +1,7 @@
 ## Unreleased
 
+* [TimeBar with intermediate steps for intervals: new prop `timeBarProps` (`TimeUnit` classes, e.g. `HourTimeUnit`, `ALL_TIME_UNITS`)](https://github.com/flower-platform/react-timeline-10000/pull/85)
+
 ## v2.19.0
 
 * [Featurebook (CM/ATT)](src/featurebookTs/CM_ContextMenuTad.ts) `CM_ContextMenuTad`/ `feature_ATT_attach_to_user_component`

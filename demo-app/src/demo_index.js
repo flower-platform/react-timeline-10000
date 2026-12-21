@@ -7,17 +7,18 @@ import './stories/storybook.css';
 import '@famiprog-foundation/react-gantt/style.css';
 
 import DemoTimeline from './demo';
-import {TestsAreDemoAppWrapper} from '@famiprog-foundation/tests-are-demo';
-import {tad} from '@famiprog-foundation/tests-are-demo';
-import {DragToCreateTestsAreDemo} from './testsAreDemo/DragToCreateTestsAreDemo';
-import {TableTestsAreDemo} from './testsAreDemo/TableTestsAreDemo';
-import {SelectedItemsTestsAreDemo} from './testsAreDemo/SelectedItemsTestsAreDemo';
-import {ContextMenuTestsAreDemo} from './testsAreDemo/ContextMenuTestsAreDemo';
-import {DynamicConfigurationTestsAreDemo} from './testsAreDemo/DynamicConfigurationTestsAreDemo';
+import { TestsAreDemoAppWrapper } from '@famiprog-foundation/tests-are-demo';
+import { tad } from '@famiprog-foundation/tests-are-demo';
+import { DragToCreateTestsAreDemo } from './testsAreDemo/DragToCreateTestsAreDemo';
+import { TableTestsAreDemo } from './testsAreDemo/TableTestsAreDemo';
+import { SelectedItemsTestsAreDemo } from './testsAreDemo/SelectedItemsTestsAreDemo';
+import { ContextMenuTestsAreDemo } from './testsAreDemo/ContextMenuTestsAreDemo';
+import { DynamicConfigurationTestsAreDemo } from './testsAreDemo/DynamicConfigurationTestsAreDemo';
 import { BackgroundLayersTestsAreDemo } from './testsAreDemo/BackgroundLayersTestsAreDemo';
 import { DisplayItemOnSeparateRowIfOverlapTestsAreDemo } from './testsAreDemo/DisplayItemOnSeparateRowIfOverlapTestsAreDemo';
 import { ZoomTestsAreDemo } from './testsAreDemo/ZoomTestsAreDemo';
 import { NowMarkerTestsAreDemo } from './testsAreDemo/NowMarkerTestsAreDemo';
+import { TimeBarTad } from './testsAreDemo/TimeBarTad';
 import { CM_ContextMenuTestsAreDemo } from './testsAreDemo/CM_ContextMenuTestsAreDemo';
 
 ReactDOM.render(
@@ -35,6 +36,7 @@ ReactDOM.render(
         NowMarkerTestsAreDemo,
         DisplayItemOnSeparateRowIfOverlapTestsAreDemo,
         ZoomTestsAreDemo,
+        TimeBarTad,
         CM_ContextMenuTestsAreDemo
       );
     }}
